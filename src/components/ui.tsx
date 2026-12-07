@@ -1,0 +1,65 @@
+import clsx from "clsx";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+
+type Variant = "primary" | "soft" | "ghost" | "danger" | "outline";
+
+export function Button({ variant = "soft", size = "md", className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: "sm" | "md" | "lg" }) {
+  return (
+    <button
+      {...props}
+      className={clsx(
+        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-400 focus-visible:ring-offset-2 focus-visible:ring-offset-bone disabled:cursor-not-allowed disabled:opacity-50",
+        size === "sm" && "h-8 px-3 text-[13px]",
+        size === "md" && "h-10 px-4 text-sm",
+        size === "lg" && "h-12 px-5 text-[15px]",
+        variant === "primary" && "bg-sage-700 text-paper hover:bg-sage-600",
+        variant === "soft" && "bg-bone text-ink hover:bg-line",
+        variant === "ghost" && "text-ink-soft hover:bg-bone hover:text-ink",
+        variant === "danger" && "bg-blush-600 text-paper hover:opacity-90",
+        variant === "outline" && "border border-line bg-paper text-ink hover:bg-bone",
+        className,
+      )}
+    />
+  );
+}
+
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return <div className={clsx("rounded-xl2 border border-line bg-paper shadow-soft", className)}>{children}</div>;
+}
+
+export function Badge({ tone = "sage", children, className }: { tone?: "sage" | "sky" | "blush" | "butter" | "lilac" | "ink"; children: ReactNode; className?: string }) {
+  const tones = {
+    sage: "bg-sage-100 text-sage-700",
+    sky: "bg-sky-100 text-sky-600",
+    blush: "bg-blush-100 text-blush-600",
+    butter: "bg-butter-100 text-butter-600",
+    lilac: "bg-lilac-100 text-lilac-600",
+    ink: "bg-ink text-paper",
+  } as const;
+  return <span className={clsx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone], className)}>{children}</span>;
+}
+
+export function PageHeader({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 className="text-[26px] font-semibold tracking-tight">{title}</h1>
+        {sub && <p className="mt-1 max-w-2xl text-[15px] text-ink-soft">{sub}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function Meter({ value, tone = "sage" }: { value: number; tone?: "sage" | "butter" | "blush" }) {
+  const c = { sage: "bg-sage-400", butter: "bg-butter-200", blush: "bg-blush-200" }[tone];
+  return (
+    <div className="h-2 overflow-hidden rounded-full bg-bone">
+      <div className={clsx("h-full rounded-full", c)} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </div>
+  );
+}
+
+export const toneBg: Record<string, string> = {
+  sage: "bg-sage-200", sky: "bg-sky-200", blush: "bg-blush-200", butter: "bg-butter-200", lilac: "bg-lilac-200",
+};

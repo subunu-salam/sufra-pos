@@ -1,5 +1,9 @@
+"use client";
+
 import clsx from "clsx";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { ALL_NAV } from "./nav";
 
 type Variant = "primary" | "dark" | "soft" | "ghost" | "danger" | "outline";
 
@@ -25,7 +29,7 @@ export function Button({ variant = "soft", size = "md", className, ...props }: B
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={clsx("rounded-xl2 border border-line bg-paper shadow-soft", className)}>{children}</div>;
+  return <div className={clsx("rounded-xl2 bg-paper shadow-soft", className)}>{children}</div>;
 }
 
 export function Badge({ tone = "sage", children, className }: { tone?: "sage" | "sky" | "blush" | "butter" | "lilac" | "ink"; children: ReactNode; className?: string }) {
@@ -41,11 +45,16 @@ export function Badge({ tone = "sage", children, className }: { tone?: "sage" | 
 }
 
 export function PageHeader({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
+  const path = usePathname();
+  const Icon = ALL_NAV.find((n) => path.startsWith(n.href))?.icon;
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-[28px] font-bold tracking-tight">{title}</h1>
-        {sub && <p className="mt-1 max-w-2xl text-[15px] text-ink-soft">{sub}</p>}
+    <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex items-start gap-4">
+        {Icon && <span className="hidden h-12 w-12 flex-none place-items-center rounded-2xl bg-sage-700 text-paper shadow-lift sm:grid"><Icon size={22} strokeWidth={1.9} /></span>}
+        <div>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight">{title}</h1>
+          {sub && <p className="mt-1 max-w-2xl text-[15px] text-ink-soft">{sub}</p>}
+        </div>
       </div>
       {action}
     </div>

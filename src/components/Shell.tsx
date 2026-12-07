@@ -3,32 +3,29 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  ChefHat, LayoutGrid, MonitorSmartphone, QrCode, Smartphone, ShieldCheck, Package, ScanLine, TrendingUp, Building2, UserPlus,
-  Wifi, WifiOff, MoonStar, Play, Languages, Square,
+  Bell, Search, SlidersHorizontal, Play, Square, Wifi, WifiOff, MoonStar, Languages, Zap, PanelLeftClose, PanelLeftOpen,
+  MoreHorizontal, ChevronDown, Check, Globe,
 } from "lucide-react";
 import { Logo } from "./Logo";
+import { NAV, ALL_NAV, MOBILE_TABS } from "./nav";
+import { CommandPalette, type PaletteAction } from "./CommandPalette";
 import { useStore } from "@/lib/store";
 import { COUNTRIES } from "@/lib/data";
 import { parseVoiceOrder } from "@/lib/voice";
 
-const NAV = [
-  { group: "Service", items: [
-    { href: "/pos", label: "Register", icon: MonitorSmartphone },
-    { href: "/kitchen", label: "Kitchen", icon: ChefHat, count: "tickets" as const },
-    { href: "/floor", label: "Floor", icon: LayoutGrid },
-    { href: "/guest", label: "Table ordering", icon: QrCode },
-  ]},
-  { group: "Owner", items: [
-    { href: "/owner", label: "Owner app", icon: Smartphone },
-    { href: "/guardian", label: "Guardian", icon: ShieldCheck, count: "flags" as const },
-    { href: "/inventory", label: "Inventory", icon: Package },
-    { href: "/menu-import", label: "Menu import", icon: ScanLine },
-    { href: "/insights", label: "Menu insights", icon: TrendingUp },
-  ]},
-  { group: "Platform", items: [{ href: "/signup", label: "Sign up", icon: UserPlus }, { href: "/admin", label: "Partners", icon: Building2 }] },
-];
+function Switch({ on, onChange, label, icon }: { on: boolean; onChange: () => void; label: string; icon: ReactNode }) {
+  return (
+    <button onClick={onChange} role="switch" aria-checked={on} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm hover:bg-bone">
+      <span className="grid h-8 w-8 place-items-center rounded-xl bg-bone text-ink-soft">{icon}</span>
+      <span className="flex-1">{label}</span>
+      <span className={clsx("relative h-6 w-10 rounded-full transition-colors", on ? "bg-sage-700" : "bg-line")}>
+        <span className={clsx("absolute top-0.5 h-5 w-5 rounded-full bg-paper shadow transition-all", on ? "left-[18px]" : "left-0.5")} />
+      </span>
+    </button>
+  );
+}
 
 export function Shell({ children }: { children: ReactNode }) {
   const s = useStore();
@@ -36,9 +33,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [time, setTime] = useState("");
   const [playing, setPlaying] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [settings, setSettings] = useState(false);
   const storeRef = useRef(s);
   storeRef.current = s;
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const current = ALL_NAV.find((n) => path.startsWith(n.href));
 
   useEffect(() => {
     const tick = () => setTime(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
@@ -46,6 +47,17 @@ export function Shell({ children }: { children: ReactNode }) {
     const id = setInterval(tick, 15000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((p) => !p); }
+      if (e.key === "Escape") setSettings(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => setSettings(false), [path]);
 
   const emit = (name: string, detail?: string) => window.dispatchEvent(new CustomEvent(name, { detail }));
 
@@ -83,78 +95,156 @@ export function Shell({ children }: { children: ReactNode }) {
     run();
   };
 
+  const toggleRush = () => { s.setRush(!s.rush); if (!s.rush) s.toast("Iftar in 25 min. Quick menu on, kitchen told to prep 40 mandi and dates."); };
+  const toggleArabic = () => s.setArabic(!s.arabic);
+
+  const actions: PaletteAction[] = useMemo(() => [
+    { id: "tour", label: playing ? "Stop guided tour" : "Start guided tour", hint: "Walk through every screen in 40 seconds", icon: Play, run: play },
+    { id: "offline", label: s.offline ? "Go back online" : "Simulate offline", hint: "Keep selling with no internet", icon: WifiOff, run: s.toggleOffline },
+    { id: "arabic", label: s.arabic ? "Show menu in English" : "Show menu in Arabic", hint: "Right-to-left menu", icon: Languages, run: toggleArabic },
+    { id: "iftar", label: s.rush ? "Turn off Iftar mode" : "Turn on Iftar mode", hint: "Ramadan quick menu and prep list", icon: MoonStar, run: toggleRush },
+    { id: "incident", label: "Simulate a Guardian incident", hint: "Raise a live fraud alert", icon: Zap, run: () => s.raiseFlag() },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [playing, s.offline, s.arabic, s.rush]);
+
+  const navLink = (href: string) => {
+    const it = ALL_NAV.find((n) => n.href === href)!;
+    const Icon = it.icon;
+    const active = path.startsWith(href);
+    const n = it.count === "tickets" ? s.tickets.length : it.count === "flags" ? s.flags.length : 0;
+    return (
+      <Link key={href} href={href} title={collapsed ? it.label : undefined}
+        className={clsx("group relative flex h-11 items-center gap-3 rounded-2xl px-2 text-sm transition-colors",
+          active ? "bg-sage-100 font-semibold text-ink" : "text-ink-soft hover:bg-bone hover:text-ink", collapsed && "justify-center")}>
+        <span className={clsx("grid h-8 w-8 flex-none place-items-center rounded-xl transition-colors",
+          active ? "bg-sage-700 text-paper shadow-lift" : "bg-bone text-ink-soft group-hover:bg-paper")}>
+          <Icon size={16} strokeWidth={2} />
+        </span>
+        {!collapsed && <span className="truncate">{it.label}</span>}
+        {n > 0 && (collapsed
+          ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-sage-700" />
+          : <span className="ml-auto rounded-full bg-paper px-2 text-xs font-semibold text-sage-700 shadow-soft">{n}</span>)}
+      </Link>
+    );
+  };
+
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="border-line bg-paper lg:sticky lg:top-0 lg:h-screen lg:border-r">
-        <div className="flex items-center gap-2.5 px-5 py-5">
+    <div className={clsx("min-h-screen lg:grid", collapsed ? "lg:grid-cols-[84px_minmax(0,1fr)]" : "lg:grid-cols-[256px_minmax(0,1fr)]")}>
+      {/* Sidebar */}
+      <aside className="hidden border-r border-line bg-paper lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+        <div className={clsx("flex items-center gap-3 px-5 pb-4 pt-5", collapsed && "justify-center px-0")}>
           <Logo />
-          <div className="leading-tight">
-            <div className="text-[18px] font-bold tracking-tight">Sufra</div>
-            <div className="text-xs text-ink-faint">Restaurant OS</div>
-          </div>
+          {!collapsed && <div className="leading-tight"><div className="text-[18px] font-bold tracking-tight">Sufra</div><div className="text-xs text-ink-faint">Restaurant OS</div></div>}
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:overflow-visible">
+        <div className="px-4 pb-2">
+          <button onClick={() => setPalette(true)}
+            className={clsx("flex h-10 w-full items-center gap-2 rounded-2xl bg-bone px-3 text-sm text-ink-faint hover:text-ink", collapsed && "justify-center px-0")}>
+            <Search size={16} />{!collapsed && <><span className="flex-1 text-left">Search</span><kbd className="rounded-md bg-paper px-1.5 text-[11px] shadow-soft">Ctrl K</kbd></>}
+          </button>
+        </div>
+        <nav className="flex-1 overflow-y-auto px-4 py-2">
           {NAV.map((g) => (
-            <div key={g.group} className="flex gap-1 lg:mb-3 lg:flex-col">
-              <div className="hidden px-3 pb-1 pt-2 text-xs font-medium text-ink-faint lg:block">{g.group}</div>
-              {g.items.map((it) => {
-                const active = path.startsWith(it.href);
-                const Icon = it.icon;
-                const n = it.count === "tickets" ? s.tickets.length : it.count === "flags" ? s.flags.length : 0;
-                return (
-                  <Link key={it.href} href={it.href}
-                    className={clsx("flex h-11 flex-none items-center gap-3 rounded-2xl px-3.5 text-sm transition-colors",
-                      active ? "bg-sage-700 font-medium text-paper shadow-lift" : "text-ink-soft hover:bg-bone hover:text-ink")}>
-                    <Icon size={17} strokeWidth={1.8} />
-                    <span>{it.label}</span>
-                    {n > 0 && <span className={clsx("ml-auto rounded-full px-2 text-xs font-semibold", active ? "bg-paper text-sage-700" : "bg-sage-100 text-sage-700")}>{n}</span>}
-                  </Link>
-                );
-              })}
+            <div key={g.group} className="mb-4">
+              {!collapsed ? <div className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">{g.group}</div> : <div className="mx-auto mb-2 h-px w-6 bg-line" />}
+              <div className="space-y-1">{g.items.map((i) => navLink(i.href))}</div>
             </div>
           ))}
         </nav>
-        <div className="mx-4 mb-4 hidden rounded-2xl bg-butter-100 p-3 text-xs text-butter-600 lg:block">
-          Demo workspace with sample data for Al Bait Mandi.
+        <div className="border-t border-line p-4">
+          <div className={clsx("flex items-center gap-3", collapsed && "justify-center")}>
+            <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-butter-200 text-sm font-bold">RK</span>
+            {!collapsed && <div className="flex-1 leading-tight"><div className="text-sm font-semibold">Rashid Khan</div><div className="text-xs text-ink-faint">Cashier · Al Bait Mandi</div></div>}
+          </div>
+          <button onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-xl text-xs text-ink-faint hover:bg-bone hover:text-ink">
+            {collapsed ? <PanelLeftOpen size={16} /> : <><PanelLeftClose size={16} />Collapse</>}
+          </button>
         </div>
       </aside>
 
-      <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-bone/90 px-5 py-3 backdrop-blur">
-          <div className="mr-auto flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-mint-600" />
-            <span className="text-sm font-medium">Al Bait Mandi · Dubai Marina</span>
-            <span className="tabular text-sm text-ink-faint">{time} · Dinner</span>
+      <div className="min-w-0 pb-24 lg:pb-0">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 border-b border-line bg-bone/85 backdrop-blur-md">
+          <div className="flex items-center gap-3 px-4 py-3 lg:px-8">
+            <div className="flex items-center gap-3 lg:hidden"><Logo className="h-8 w-8" /></div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="hidden text-ink-faint sm:inline">{ALL_NAV.find((n) => n.href === current?.href)?.group ?? "Sufra"}</span>
+                <span className="hidden text-line sm:inline">/</span>
+                <span className="truncate font-semibold">{current?.label ?? "Sufra"}</span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-faint">
+                <span className={clsx("h-1.5 w-1.5 rounded-full", s.offline ? "bg-butter-600" : "bg-mint-600")} />
+                <span className="truncate">Al Bait Mandi, Dubai Marina · <span className="tabular">{time}</span> · Dinner</span>
+              </div>
+            </div>
+            {s.offline && <span className="hidden items-center gap-1.5 rounded-full bg-butter-100 px-3 py-1.5 text-xs font-medium text-butter-600 sm:flex"><WifiOff size={13} />Offline · {s.queued} queued</span>}
+            {s.rush && <span className="hidden items-center gap-1.5 rounded-full bg-lilac-100 px-3 py-1.5 text-xs font-medium text-lilac-600 sm:flex"><MoonStar size={13} />Iftar mode</span>}
+            <button onClick={() => setPalette(true)} aria-label="Search" className="grid h-10 w-10 place-items-center rounded-2xl bg-paper shadow-soft lg:hidden"><Search size={18} /></button>
+            <Link href="/guardian" aria-label="Alerts" className="relative grid h-10 w-10 place-items-center rounded-2xl bg-paper shadow-soft hover:text-sage-700">
+              <Bell size={18} />
+              {s.flags.length > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-sage-700 px-1 text-[10px] font-bold text-paper">{s.flags.length}</span>}
+            </Link>
+            <div className="relative">
+              <button onClick={() => setSettings(!settings)} aria-expanded={settings}
+                className="flex h-10 items-center gap-2 rounded-2xl bg-paper px-3 text-sm shadow-soft hover:text-sage-700">
+                <SlidersHorizontal size={17} /><span className="hidden sm:inline">{s.country.currency}</span><ChevronDown size={14} className="hidden sm:block" />
+              </button>
+              {settings && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setSettings(false)} />
+                  <div className="animate-rise absolute right-0 z-50 mt-2 w-[300px] rounded-3xl bg-paper p-2 shadow-[0_20px_60px_rgba(43,39,57,.18)]">
+                    <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Country and tax</div>
+                    <div className="max-h-[220px] overflow-auto">
+                      {COUNTRIES.map((c) => (
+                        <button key={c.code} onClick={() => { s.setCountry(c); s.toast(`${c.name}: prices in ${c.currency}, ${c.taxLabel}`); }}
+                          className="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm hover:bg-bone">
+                          <span className="grid h-8 w-8 place-items-center rounded-xl bg-bone text-ink-soft"><Globe size={15} /></span>
+                          <span className="flex-1">{c.name}<span className="block text-xs text-ink-faint">{c.currency} · {c.taxLabel}</span></span>
+                          {s.country.code === c.code && <Check size={16} className="text-sage-700" />}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="my-1 h-px bg-line" />
+                    <Switch on={s.arabic} onChange={toggleArabic} label="Arabic menu" icon={<Languages size={15} />} />
+                    <Switch on={s.offline} onChange={s.toggleOffline} label="Offline mode" icon={s.offline ? <WifiOff size={15} /> : <Wifi size={15} />} />
+                    <Switch on={s.rush} onChange={toggleRush} label="Iftar mode" icon={<MoonStar size={15} />} />
+                  </div>
+                </>
+              )}
+            </div>
+            <button onClick={play} className="hidden h-10 items-center gap-2 rounded-2xl bg-ink px-4 text-sm font-medium text-paper hover:opacity-90 sm:flex">
+              {playing ? <Square size={14} /> : <Play size={14} />}{playing ? "Stop tour" : "Guided tour"}
+            </button>
           </div>
-          <select aria-label="Country" value={s.country.code}
-            onChange={(e) => { const c = COUNTRIES.find((x) => x.code === e.target.value)!; s.setCountry(c); s.toast(`${c.name}: prices in ${c.currency}, ${c.taxLabel}`); }}
-            className="h-10 rounded-2xl border border-line bg-paper px-3 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400">
-            {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name} · {c.currency}</option>)}
-          </select>
-          <button onClick={() => s.setArabic(!s.arabic)} className="inline-flex h-10 items-center gap-2 rounded-2xl border border-line bg-paper px-3 text-sm hover:bg-bone">
-            <Languages size={16} />{s.arabic ? "English" : <span className="font-arabic">العربية</span>}
-          </button>
-          <button onClick={s.toggleOffline}
-            className={clsx("inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-sm",
-              s.offline ? "border-butter-200 bg-butter-100 text-butter-600" : "border-line bg-paper hover:bg-bone")}>
-            {s.offline ? <WifiOff size={16} /> : <Wifi size={16} />}
-            {s.offline ? `Offline · ${s.queued} queued` : "Online"}
-          </button>
-          <button onClick={() => { s.setRush(!s.rush); if (!s.rush) s.toast("Iftar in 25 min. Quick menu on, kitchen told to prep 40 mandi and dates."); }}
-            className={clsx("inline-flex h-10 items-center gap-2 rounded-2xl border px-3 text-sm",
-              s.rush ? "border-lilac-200 bg-lilac-100 text-lilac-600" : "border-line bg-paper hover:bg-bone")}>
-            <MoonStar size={16} />Iftar mode
-          </button>
-          <button onClick={play} className="inline-flex h-10 items-center gap-2 rounded-2xl bg-ink px-4 text-sm font-medium text-paper hover:opacity-90">
-            {playing ? <Square size={14} /> : <Play size={14} />}{playing ? "Stop tour" : "Guided tour"}
-          </button>
         </header>
-        <main className="p-5 lg:p-8">{children}</main>
+        <main key={path} className="animate-rise p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
 
-      <div aria-live="polite" className="fixed bottom-5 right-5 z-50 flex w-[340px] max-w-[calc(100vw-40px)] flex-col gap-2">
+      {/* Mobile tab bar */}
+      <nav className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-3xl bg-paper p-2 shadow-[0_12px_40px_rgba(43,39,57,.16)] lg:hidden">
+        {MOBILE_TABS.map((href) => {
+          const it = ALL_NAV.find((n) => n.href === href)!;
+          const Icon = it.icon;
+          const active = path.startsWith(href);
+          return (
+            <Link key={href} href={href} className={clsx("flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[11px]", active ? "text-sage-700" : "text-ink-faint")}>
+              <span className={clsx("grid h-8 w-12 place-items-center rounded-xl", active && "bg-sage-100")}><Icon size={19} strokeWidth={2} /></span>{it.label.split(" ")[0]}
+            </Link>
+          );
+        })}
+        <button onClick={() => setPalette(true)} className="flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] text-ink-faint">
+          <span className="grid h-8 w-12 place-items-center"><MoreHorizontal size={19} /></span>More
+        </button>
+      </nav>
+
+      <CommandPalette open={palette} onClose={() => setPalette(false)} actions={actions} />
+
+      <div aria-live="polite" className="fixed bottom-24 right-4 z-50 flex w-[340px] max-w-[calc(100vw-32px)] flex-col gap-2 lg:bottom-5 lg:right-5">
         {s.toasts.map((t) => (
-          <div key={t.id} className="animate-rise rounded-2xl bg-ink px-4 py-3 text-sm text-paper shadow-soft">{t.text}</div>
+          <div key={t.id} className="animate-rise flex items-start gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-paper shadow-soft">
+            <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-sage-400" />{t.text}
+          </div>
         ))}
       </div>
     </div>

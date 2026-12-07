@@ -24,6 +24,19 @@ The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with th
 
 > The AI answers, menu scan and fraud alerts are scripted for the demo. `src/app/api/assistant/route.ts` is where a real model provider plugs in.
 
+## Standalone showcase demo
+
+`public/showcase/index.html` is a single-file sales demo of the whole product, served at **`/showcase/index.html`** once deployed. It needs no build and also opens straight from the file.
+
+- Staff PIN login (demo PIN 1234) and Face ID clock-in
+- POS with 55 dishes, modifiers, deals, AI upsell, voice ordering, split bills, card / cash / Apple Pay, ZATCA QR (SAR) and GST (INR) receipts
+- Tables, kitchen display with AI prep times, delivery hub (Talabat, Deliveroo, Careem, Jahez, HungerStation, Swiggy, Zomato), order history
+- Owner dashboard, Guardian fraud alerts with "Sufra calls the owner", AI assistant with calls in English, Arabic and Hindi, WhatsApp closing summary
+- Photo-to-menu, stock forecast with WhatsApp supplier orders, restaurant sign-up and DevX admin with device management
+- Ramadan mode, offline test, Arabic RTL, light and dark themes, all GCC currencies and INR
+
+All data in it is sample data.
+
 ## Tech stack
 
 - Next.js 14 (App Router) with TypeScript

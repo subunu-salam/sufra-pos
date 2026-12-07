@@ -35,7 +35,7 @@ The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with th
 - Photo-to-menu, stock forecast with WhatsApp supplier orders, restaurant sign-up and DevX admin with device management
 - Ramadan mode, offline test, Arabic RTL, light and dark themes, all GCC currencies and INR
 
-All data in it is sample data.
+Orders, menu changes, sign-ups and stock are saved in the browser (localStorage), so the app keeps its state between visits. Voice ordering uses the browser’s speech recognition where available.
 
 ## Tech stack
 

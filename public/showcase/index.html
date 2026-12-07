@@ -62,7 +62,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
   <div class="staff" id="staff"></div>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
-  <p class="mu sm">Demo PIN for everyone: 1234</p>
+  <p class="mu sm">Forgot your PIN? Ask the manager on duty.</p>
  </div>
 </div>
 
@@ -93,7 +93,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
   <span class="mu sm num" id="clock"></span>
   <select id="cur" aria-label="Currency"></select>
   <button class="btn gh" id="ramBtn" style="min-height:40px" title="Ramadan mode">☾ Ramadan</button>
-  <button class="btn gh" id="offBtn" style="min-height:40px" title="Simulate offline">Offline test</button>
+  <button class="btn gh" id="offBtn" style="min-height:40px" title="Offline mode">Go offline</button>
   <button class="btn gh" id="lang" style="min-height:40px">عربي</button>
   <button class="btn gh" id="theme" style="min-height:40px" aria-label="Theme">◐</button>
   <div class="me"><span class="av" id="meAv"></span><span id="meName"></span></div>
@@ -215,7 +215,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
 <section class="view" id="v-deliv" hidden>
  <div class="apps" id="apps"></div>
  <div class="dq" id="dq"></div>
- <p class="mu sm" style="margin-top:12px">One queue for every delivery app. Accepting sends the order to the kitchen and prints a ticket. Sample orders.</p>
+ <p class="mu sm" style="margin-top:12px">One queue for every delivery app. Accepting sends the order to the kitchen and prints a ticket.</p>
 </section>
 
 <!-- GUARDIAN -->
@@ -233,10 +233,10 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
   <div id="cases"></div>
   <div style="display:grid;gap:16px;align-content:start">
    <div class="card"><h3>Staff risk board · this week</h3><div id="risk" style="margin-top:6px"></div></div>
-   <div class="card"><h3>When it’s serious, Sufra calls you</h3><p class="mu sm" style="margin:6px 0 12px">Big refunds, the till opened without a sale, or voids after payment trigger a phone call to the owner, not just a notification.</p><button class="btn co" id="simCall" style="width:100%">Simulate: till opened without a sale</button></div>
+   <div class="card"><h3>When it’s serious, Sufra calls you</h3><p class="mu sm" style="margin:6px 0 12px">Big refunds, the till opened without a sale, or voids after payment trigger a phone call to the owner, not just a notification.</p><button class="btn co" id="simCall" style="width:100%">Test owner alert call</button></div>
   </div>
  </div>
- <p class="mu sm" style="margin-top:12px">Sample cases for demonstration.</p>
+ 
 </section>
 
 <!-- ORDERS -->
@@ -244,7 +244,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
  <div class="kpis" id="oK"></div>
  <div class="card scroll"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px"><h3 style="flex:1">Today’s orders</h3><input class="f" id="oQ" placeholder="Search order, table, staff…" style="max-width:260px"><select class="f" id="oF" style="max-width:180px"><option>All channels</option><option>Dine-in</option><option>Takeaway</option><option>Talabat</option><option>Careem</option><option>Deliveroo</option></select></div>
  <table class="t"><thead><tr><th>Order</th><th>Time</th><th>Channel</th><th>Items</th><th>Staff</th><th>Payment</th><th style="text-align:end">Total</th><th>Status</th></tr></thead><tbody id="oT"></tbody></table></div>
- <p class="mu sm" style="margin-top:12px">Generated sample orders.</p>
+ 
 </section>
 
 <!-- OWNER -->
@@ -269,7 +269,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
   <div class="card"><h3>Top dishes</h3><div class="rows" id="top"></div></div>
   <div class="card"><h3>Staff on shift</h3><div class="rows" id="staffT"></div></div>
  </div>
- <p class="mu sm" style="margin-top:14px">Sample data for demonstration.</p>
+ 
 </section>
 
 <!-- AI -->
@@ -298,7 +298,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
    <div class="cmp"><input class="f" id="ask" placeholder="Ask anything about your restaurant…"><button class="btn co" id="send">Ask</button></div>
   </div>
   <div style="display:grid;gap:16px;align-content:start">
-   <div class="callcard"><h2 style="color:#fff">Call Sufra</h2><p>Owners phone the AI line anytime and hear today’s numbers in Arabic, English or Hindi. Sufra calls you first when something serious happens.</p><select class="f" id="callLang" aria-label="Call language" style="background:#ffffff22;border-color:#ffffff55;color:#fff"><option value="en">English</option><option value="ar">العربية</option><option value="hi">Hindi</option></select><button class="btn" id="callBtn">Start a demo call</button></div>
+   <div class="callcard"><h2 style="color:#fff">Call Sufra</h2><p>Owners phone the AI line anytime and hear today’s numbers in Arabic, English or Hindi. Sufra calls you first when something serious happens.</p><select class="f" id="callLang" aria-label="Call language" style="background:#ffffff22;border-color:#ffffff55;color:#fff"><option value="en">English</option><option value="ar">العربية</option><option value="hi">Hindi</option></select><button class="btn" id="callBtn">Call Sufra now</button></div>
    <div class="card"><h3>Tonight’s WhatsApp summary</h3><p class="mu sm" style="margin:8px 0 12px">Sent automatically at closing as a 60-second voice note and a PDF.</p><button class="btn gh" id="sumBtn" style="width:100%">Preview summary</button></div>
   </div>
  </div>
@@ -318,11 +318,15 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
 @media(max-width:900px){.scan{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="view" id="v-menu" hidden>
- <div class="card" style="margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2>Photo-to-menu</h2><p class="mu" style="margin:4px 0 0">Snap the restaurant’s paper menu. Sufra reads it, translates to Arabic, sorts categories and suggests modifiers.</p></div><button class="btn co" id="scanBtn">Scan sample menu</button></div>
+ <div class="card" style="margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1"><h2>Photo-to-menu</h2><p class="mu" style="margin:4px 0 0">Snap the restaurant’s paper menu. Sufra reads it, translates to Arabic, sorts categories and suggests modifiers.</p></div><button class="btn co" id="scanBtn">Scan menu</button></div>
  <div class="scan">
   <div class="paper" id="paper"><div class="beam" id="beam"></div><h3>CAFÉ ZAATAR</h3></div>
   <div><div class="mu sm" id="exStat" style="margin-bottom:8px">Waiting for a photo…</div><div class="ex" id="ex"></div></div>
  </div>
+<style>.mm td{padding:8px 10px}.mm input.f{min-height:40px}.addf{display:grid;grid-template-columns:2fr 2fr 1.4fr 1fr auto;gap:8px;margin:10px 0 14px}@media(max-width:800px){.addf{grid-template-columns:1fr 1fr}}</style>
+<div class="card scroll" style="margin-top:16px" id="mmWrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Menu manager</h3><input class="f" id="mmQ" placeholder="Find a dish…" style="max-width:240px"></div>
+<form class="addf" id="mmAdd"><input class="f" id="aN" placeholder="Dish name" required><input class="f" id="aA" placeholder="Arabic name" dir="rtl"><select class="f" id="aC"></select><input class="f" id="aP" type="number" min="0" step="0.5" placeholder="Price AED" required><button class="btn co">Add dish</button></form>
+<table class="t mm"><thead><tr><th>Dish</th><th>Category</th><th>Price (AED)</th><th>Available</th><th></th></tr></thead><tbody id="mmT"></tbody></table></div>
 </section>
 
 <!-- STOCK -->
@@ -359,13 +363,14 @@ table.t th{font-size:12.5px;color:var(--mu);font-weight:600}
 <section class="view" id="v-admin" hidden>
  <div class="kpis" id="aK"></div>
  <div class="card scroll"><h3 style="margin-bottom:8px">Restaurants</h3><table class="t"><thead><tr><th>Restaurant</th><th>Country</th><th>Currency</th><th>Plan</th><th>Devices</th><th>Status</th><th></th></tr></thead><tbody id="aT"></tbody></table></div>
- <p class="mu sm" style="margin-top:12px">Sample tenants. Sign-ups from Onboarding appear here as Pending.</p>
+ <p class="mu sm" style="margin-top:12px">New sign-ups appear here as Pending until approved.</p>
 </section>
 </div>
 </div>
 
 <!-- MODALS -->
 <style>
+@media print{body.printing *{visibility:hidden!important}body.printing .rcpt,body.printing .rcpt *{visibility:visible!important}body.printing .rcpt{position:fixed;left:0;top:0;width:80mm}}
 .ov{position:fixed;inset:0;background:#000a;backdrop-filter:blur(4px);z-index:60;display:grid;place-items:center;padding:16px}
 .ov[hidden]{display:none}
 .md{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--p1);border:1px solid var(--ln);border-radius:22px;padding:22px;display:grid;gap:14px;animation:fi .2s}
@@ -436,7 +441,7 @@ let lines=[{n:'Mixed Grill',p:68,q:1,mods:['Large +12','Extra garlic'],e:12},{n:
 const subtotal=()=>lines.reduce((s,l)=>s+(l.p+(l.e||0))*l.q,0);
 function renderPOS(){
  const q=$('q').value.toLowerCase();
- $('cats').innerHTML=MENU.map(([c,e,xs])=>`<button data-c="${c}" aria-pressed="${c===cat&&!q}">${e} ${c}<b>${xs.length}</b></button>`).join('');
+ const CATS=[...new Set(ITEMS.map(i=>i.cat))];if(!CATS.includes(cat))cat=CATS[0];$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===cat&&!q}">${(MENU.find(m=>m[0]===c)||[0,'🍽️'])[1]} ${c}<b>${ITEMS.filter(i=>i.cat===c).length}</b></button>`).join('');
  $('cnt').textContent=ITEMS.length+' dishes';
  $('promos').innerHTML=`<div class="promo" style="background:linear-gradient(120deg,#f3a21d,#f7c35a)"><div><span class="pill" style="background:#fff3;color:#fff">New</span><h3>Family Mandi Feast</h3><p>Lamb mandi, 3 starters and drinks for 4. Today only.</p><b>${fm(189)} ›</b></div><span class="big">🍲</span></div><div class="promo" style="background:linear-gradient(120deg,#0f9e74,#2cc59a)"><div><span class="pill" style="background:#fff3;color:#fff">Flash offer</span><h3>Karak + Luqaimat</h3><p>AI combo: bought together 1 in 5 times.</p><b>${fm(22)} ›</b></div><span class="big">🍵</span></div><div class="promo" style="background:linear-gradient(120deg,#5b2412,#8a4325)"><div><span class="pill" style="background:#fff3;color:#fff">Loyalty</span><h3>Double points</h3><p>Every bill over ${fm(150)} earns 2× Sufra points.</p><b>Scan phone ›</b></div><span class="big">⭐</span></div>`;
  const list=q?ITEMS.filter(i=>(i.n+i.ar).toLowerCase().includes(q)):ITEMS.filter(i=>i.cat===cat);
@@ -482,12 +487,15 @@ $('aKot').onclick=()=>{if(!lines.length)return;KDS.unshift({no:ono,src:mode==='D
 $('payBtn').onclick=()=>{if(!lines.length)return toast('Add items first');const T=renderPOS();let pm='Card';
  const draw=()=>{md.innerHTML=`<h2>Charge ${fm(T)}</h2><div class="paym" id="pm">${[['Card','💳'],['Cash','💵'],['Apple Pay','📱']].map(([m,e])=>`<button data-m="${m}" aria-pressed="${m===pm}"><span style="font-size:24px">${e}</span>${m}</button>`).join('')}</div>${pm==='Cash'?`<div class="opts">${[T,Math.ceil(T*CUR[cur].r/50)*50/CUR[cur].r,Math.ceil(T*CUR[cur].r/100)*100/CUR[cur].r].map(v=>`<button>${fm(v)}</button>`).join('')}</div>`:`<p class="mu">Tap, insert or swipe on the card terminal.</p>`}<button class="btn co" id="pDo" style="min-height:56px">Confirm payment</button>`;
  $('pm').onclick=e=>{const b=e.target.closest('button');if(b){pm=b.dataset.m;draw()}};
- $('pDo').onclick=()=>{const L=lines.slice(),now=new Date();md.innerHTML=`<div class="ok">✓</div><h2 style="text-align:center">Paid by ${pm}</h2><div class="rcpt"><div style="justify-content:center"><b>AL BAIT GRILL</b></div><div style="justify-content:center">Jumeirah, Dubai · TRN 100XXXXXXXX</div><hr>${L.map(l=>`<div><span>${l.q}× ${esc(l.n)}</span><span>${fm((l.p+(l.e||0))*l.q)}</span></div>`).join('')}<hr><div><b>TOTAL</b><b>${fm(T)}</b></div><div><span>${pm}</span><span>${now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span></div><hr><div style="justify-content:center">Order #${ono} · Served by ${who[0]}</div>${cur==='SAR'?'<div style="justify-content:center;flex-direction:column;align-items:center;margin-top:8px">'+qr()+'<span>ZATCA e-invoice · Phase 2</span></div>':cur==='INR'?'<div style="justify-content:center">GSTIN 29XXXXX1234X1ZX · CGST 2.5% + SGST 2.5%</div>':''}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn gh" id="wa">Send on WhatsApp</button><button class="btn co" id="nx">New order</button></div>`;
-  $('wa').onclick=()=>toast('Receipt sent to +971 5X XXX XXXX');$('nx').onclick=()=>{close()};lines=[];disc=0;ono++;renderPOS()}};
+ $('pDo').onclick=()=>{const L=lines.slice(),now=new Date();md.innerHTML=`<div class="ok">✓</div><h2 style="text-align:center">Paid by ${pm}</h2><div class="rcpt"><div style="justify-content:center"><b>AL BAIT GRILL</b></div><div style="justify-content:center">Jumeirah, Dubai · TRN 100XXXXXXXX</div><hr>${L.map(l=>`<div><span>${l.q}× ${esc(l.n)}</span><span>${fm((l.p+(l.e||0))*l.q)}</span></div>`).join('')}<hr><div><b>TOTAL</b><b>${fm(T)}</b></div><div><span>${pm}</span><span>${now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span></div><hr><div style="justify-content:center">Order #${ono} · Served by ${who[0]}</div>${cur==='SAR'?'<div style="justify-content:center;flex-direction:column;align-items:center;margin-top:8px">'+qr()+'<span>ZATCA e-invoice · Phase 2</span></div>':cur==='INR'?'<div style="justify-content:center">GSTIN 29XXXXX1234X1ZX · CGST 2.5% + SGST 2.5%</div>':''}</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><a class="btn gh" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Al Bait Grill receipt #${ono}\n`+L.map(l=>`${l.q}x ${l.n} ${fm((l.p+(l.e||0))*l.q)}`).join(`\n`)+`\nTotal ${fm(T)}\nThank you!`)}">WhatsApp</a><button class="btn gh" id="pr">Print</button><button class="btn co" id="nx">New order</button></div>`;
+  $('pr').onclick=()=>{document.body.classList.add('printing');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('printing'),500)};$('nx').onclick=()=>{close()};ORD.push({no:ono,tm:now.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).toLowerCase(),h:now.getHours(),ch:mode==='Dine-in'?'Dine-in · T'+table.replace(/\D/g,''):mode==='Delivery'?'Talabat':'Takeaway',its:L.map(l=>({n:l.n,e:emo(l.n),p:l.p,q:l.q})),st:who[0],pm,tot:T/1,s:'Paid'});if(mode==='Dine-in'){const tb=TB.find(t=>t[0]==='T'+table.replace(/\D/g,''));if(tb)tb[3]='free'}lines=[];disc=0;ono++;renderPOS();renderOrders();renderOwner();renderTables();save()}};
  draw();ov.hidden=false};
 /* voice order */
-$('micBtn').onclick=()=>{const b=$('micBtn');b.classList.add('on');$('q').value='';$('q').placeholder='Listening… “two mandi, one no onion, and a lemon mint”';
- setTimeout(()=>{b.classList.remove('on');$('q').placeholder='Search menu…';lines.push({n:'Lamb Mandi',p:62,q:1,mods:['Voice order']},{n:'Lamb Mandi',p:62,q:1,mods:['No onion','Voice order']},{n:'Lemon Mint',p:16,q:1,mods:['Voice order']});renderPOS();toast('Voice order added: 3 items')},2200)};
+const NUM={one:1,a:1,an:1,two:2,three:3,four:4,five:5,six:6,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,wahid:1,ithnain:2,thalatha:3};
+function parseVoice(t){t=t.toLowerCase();const out=[];t.split(/,| and | aur | و /).forEach(seg=>{const w=seg.trim().split(/\s+/);let q=1;w.forEach(x=>{if(NUM[x])q=NUM[x]});const it=ITEMS.filter(i=>!i.out).find(i=>i.n.toLowerCase().split(/\W+/).filter(k=>k.length>3).some(k=>seg.includes(k)));if(it){const mods=[];if(/no onion|without onion/.test(seg))mods.push('No onion');if(/spicy/.test(seg))mods.push('Spicy');if(/large/.test(seg))mods.push('Large +12');out.push({n:it.n,p:it.p,e:mods.includes('Large +12')?12:0,q,mods:[...mods,'Voice']})}});const tm=t.match(/table (\d+)/);return{out,tbl:tm&&tm[1]}}
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){try{const r=new SR();r.lang=lang==='ar'?'ar-AE':'en-US';const b=$('micBtn');b.classList.add('on');$('q').placeholder='Listening… say e.g. “two lamb mandi, one without onion, table 7”';r.onresult=e=>{const tx=e.results[0][0].transcript;const{out,tbl}=parseVoice(tx);if(tbl){table='Table '+tbl;mode='Dine-in'}if(out.length){lines.push(...out);toast('Heard: “'+tx+'” · '+out.length+' item'+(out.length>1?'s':'')+' added')}else toast('Heard “'+tx+'” but found no dishes. Try again.');renderPOS()};r.onend=()=>{b.classList.remove('on');$('q').placeholder='Search menu…'};r.onerror=()=>{b.classList.remove('on');fakeVoice()};r.start();return}catch(e){}}fakeVoice()};
+function fakeVoice(){const b=$('micBtn');b.classList.add('on');$('q').value='';$('q').placeholder='Listening… “two mandi, one no onion, and a lemon mint”';
+ setTimeout(()=>{b.classList.remove('on');$('q').placeholder='Search menu…';lines.push({n:'Lamb Mandi',p:62,q:1,mods:['Voice']},{n:'Lamb Mandi',p:62,q:1,mods:['No onion','Voice']},{n:'Lemon Mint',p:16,q:1,mods:['Voice']});renderPOS();toast('Voice order added: 3 items')},2200)}
 /* ---- tables ---- */
 const ZONES=['Main hall','Terrace','Family section'];let zone='Main hall';
 const TB=[['T1',40,40,'free',2,'r'],['T2',190,40,'busy',4,'r'],['T3',340,40,'busy',4,'r'],['T4',490,40,'bill',6,'c'],['T5',660,40,'busy',2,'c'],['T6',40,200,'res',4,'r'],['T7',190,200,'busy',4,'r'],['T8',340,210,'free',8,'c'],['T9',510,200,'bill',4,'r'],['T10',660,200,'free',2,'c'],['T11',40,370,'busy',6,'r'],['T12',210,370,'free',4,'r'],['T13',360,380,'res',2,'c'],['T14',500,370,'busy',4,'r'],['T15',660,370,'busy',2,'c'],['T16',800,200,'free',4,'r']];
@@ -507,33 +515,43 @@ function renderKDS(){
 $('kds').onclick=e=>{const t=e.target;if(t.dataset.b){const k=KDS.splice(t.dataset.b,1)[0];toast('#'+k.no+' ready · waiter notified');renderKDS()}else if(t.dataset.j!==undefined){KDS[t.dataset.k].items[t.dataset.j].d=t.checked;renderKDS()}};
 setInterval(()=>{KDS.forEach(k=>k.t++);if(cv==='kds')renderKDS();const d=new Date();$('clock').textContent=d.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})},1000);
 /* ---- owner ---- */
-const H=['11a','12p','1p','2p','3p','4p','5p','6p','7p','8p','9p','10p'],TOD=[420,1850,3420,2210,760,940,1680,null,null,null,null,null],LW=[380,1500,2900,2050,820,1010,1500,2600,3900,4300,3100,1600];
-function renderOwner(){
- $('kpis').innerHTML=[['Sales today',fm(11280),'▲ 12% vs last Mon','up'],['Orders',148,'▲ 9%','up'],['Average bill',fm(76.2),'▲ 3%','up'],['Voids + discounts',fm(310),'▲ 2.1× usual','dn']].map(k=>`<div class="card kpi"><span class="mu sm">${k[0]}</span><b class="num">${k[1]}</b><span class="${k[3]}">${k[2]}</span></div>`).join('');
+const H=['11a','12p','1p','2p','3p','4p','5p','6p','7p','8p','9p','10p'],TOD=[],LW=[380,1500,2900,2050,820,1010,1500,2600,3900,4300,3100,1600];
+const stats=()=>{const P=ORD.filter(o=>o.s==='Paid'),sales=P.reduce((a,o)=>a+o.tot,0),lost=ORD.filter(o=>o.s!=='Paid').reduce((a,o)=>a+o.tot,0),cnt={};P.forEach(o=>o.its.forEach(i=>cnt[i.n]=(cnt[i.n]||0)+(i.q||1)));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const byS={};P.forEach(o=>byS[o.st]=(byS[o.st]||0)+o.tot);const del=ORD.filter(o=>!o.ch.startsWith('Dine')&&o.ch!=='Takeaway').length;const hr=Array(12).fill(null);const nh=new Date().getHours();P.forEach(o=>{const k=o.h-11;if(k>=0&&k<12)hr[k]=(hr[k]||0)+o.tot});for(let k=0;k<12;k++)if(hr[k]==null&&k+11<=Math.max(nh,...P.map(o=>o.h)))hr[k]=0;return{P,sales,lost,top,byS,del,hr,avg:P.length?sales/P.length:0}};
+function renderOwner(){const S=stats();TOD.splice(0,12,...S.hr);const lwS=LW.slice(0,S.hr.filter(v=>v!=null).length).reduce((a,b)=>a+b,0)*0.9,ch=lwS?Math.round((S.sales/lwS-1)*100):0;
+ $('kpis').innerHTML=[['Sales today',fm(S.sales),(ch>=0?'▲ ':'▼ ')+Math.abs(ch)+'% vs last week',ch>=0?'up':'dn'],['Orders',S.P.length,'Live from the tills','up'],['Average bill',fm(S.avg),'Per paid order','up'],['Voids + refunds',fm(S.lost),ORD.filter(o=>o.s!=='Paid').length+' orders','dn']].map(k=>`<div class="card kpi"><span class="mu sm">${k[0]}</span><b class="num">${k[1]}</b><span class="${k[3]}">${k[2]}</span></div>`).join('');
  $('alerts').innerHTML=[['!','p-co','Unusual voids','3 items cancelled after payment on Till 2 in 20 min ('+fm(184)+'). Cashier: Ravi.'],['⏱','p-am','Slow table','T2 has waited 17 min for mains. Kitchen notified.'],['▼','p-am','Stock forecast','Lamb runs out around 8:10 pm at today’s pace.'],['★','p-mi','New review','4★ on Google: “Great mandi, slow service.” Draft reply ready.']].map(a=>`<div class="alert"><span class="ic pill ${a[1]}">${a[0]}</span><div><b>${a[2]}</b><p>${a[3]}</p></div></div>`).join('');
- $('top').innerHTML=[['Karak Chai',96],['Mixed Grill',38],['Chicken Shawarma',35],['Chicken Machboos',31],['Lamb Mandi',27],['Kunafa',22]].map(t=>`<div><span>${t[0]}</span><b class="num">${t[1]} sold</b></div>`).join('');
+ $('top').innerHTML=S.top.slice(0,6).map(t=>`<div><span>${t[0]}</span><b class="num">${t[1]} sold</b></div>`).join('');
  $('staffT').innerHTML=[['Aisha · Manager','Face ID 10:02'],['Ravi · Cashier','Face ID 11:00'],['Sara · Cashier','Face ID 11:58'],['Joseph · Waiter','Face ID 11:05'],['Fatima · Waiter','Face ID 12:01'],['Chef Imran · Kitchen','Face ID 9:30']].map(t=>`<div><span>${t[0]}</span><span class="mu sm">${t[1]}</span></div>`).join('');
  drawChart()}
-function drawChart(){const s=$('chart');if(!s||!s.clientWidth)return;const W=s.clientWidth,Hh=s.clientHeight,p=34,mx=4500,x=i=>p+i*(W-p-10)/(H.length-1),y=v=>Hh-24-(v/mx)*(Hh-40);
+function drawChart(){const s=$('chart');if(!s||!s.clientWidth)return;const W=s.clientWidth,Hh=s.clientHeight,p=34,mx=Math.max(4500,...TOD.filter(v=>v!=null).map(v=>v*1.1)),x=i=>p+i*(W-p-10)/(H.length-1),y=v=>Hh-24-(v/mx)*(Hh-40);
  const path=a=>a.map((v,i)=>v==null?'':`${i&&a[i-1]!=null?'L':'M'}${x(i)},${y(v)}`).join('');
- const last=TOD.findLastIndex(v=>v!=null);
+ const last=Math.max(0,TOD.findLastIndex(v=>v!=null));const mx2=Math.max(4500,...TOD.filter(v=>v!=null));
  s.innerHTML=[1000,2000,3000,4000].map(v=>`<line x1="${p}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)"/>${W>520?`<text x="0" y="${y(v)+4}" fill="var(--mu)" font-size="11">${(v*CUR[cur].r/1000).toFixed(1)}k</text>`:''}`).join('')+H.map((h,i)=>W>520||i%2==0?`<text x="${x(i)}" y="${Hh-4}" fill="var(--mu)" font-size="11" text-anchor="middle">${h}</text>`:'').join('')+
  `<path d="${path(LW)}" fill="none" stroke="var(--mu)" stroke-width="2" stroke-dasharray="5 5"/><path d="${path(TOD)}L${x(last)},${Hh-24}L${x(0)},${Hh-24}Z" fill="var(--co2)"/><path d="${path(TOD)}" fill="none" stroke="var(--co)" stroke-width="3"/><circle cx="${x(last)}" cy="${y(TOD[last])}" r="6" fill="var(--co)"/><text x="${x(last)+10}" y="${y(TOD[last])-10}" fill="var(--co)" font-size="12" font-weight="700">Today</text><text x="${x(9)}" y="${y(LW[9])-10}" fill="var(--mu)" font-size="12" text-anchor="middle">Last Monday</text>`}
 new ResizeObserver(drawChart).observe($('chart'));
 /* ---- AI ---- */
-const QA=[["How’s today going?",()=>[`You’re at <b>${fm(11280)}</b> from 148 orders, 12% ahead of last Monday. Lunch peaked 1–2 pm. Dinner forecast: ${fm(14600)} more.`,1]],
+const QA=[["How’s today going?",()=>{const S=stats(),pk=S.hr.indexOf(Math.max(...S.hr.filter(v=>v!=null)));return[`You’re at <b>${fm(S.sales)}</b> from ${S.P.length} paid orders, average bill ${fm(S.avg)}. Busiest hour so far: ${H[pk]}. Top dish: <b>${S.top[0]?S.top[0][0]:'—'}</b>.`,1]}],
 ["Anything I should worry about?",()=>[`Two things. <b>Till 2</b> had 3 voids after payment worth ${fm(184)} in 20 minutes, which is 2× normal. And <b>T2</b> has waited 17 min for mains. Want me to call Aisha?`]],
 ["Who’s my best waiter this week?",()=>[`<b>Joseph</b>: highest average bill (${fm(88)}), most upsells (41) and a 4.8★ guest score. Ravi is fastest at the till.`]],
 ["Compare this week with last week",()=>[`Sales are <b>+8%</b>. Grills grew most; desserts fell 14%. Delivery is now 31% of sales, mostly Talabat.`,2]],
 ["What should I change on the menu?",()=>[`Umm Ali sold 4 times this week but takes 12 min to prep. Consider a Kunafa + Karak combo instead: people already buy them together 1 in 5 times.`]]];
 const log=(h,c)=>{const d=document.createElement('div');d.className='msg '+c;d.innerHTML=h;$('log').appendChild(d);$('log').scrollTop=1e6;return d};
 const chartMini=()=>'<div class="mini">'+[30,55,90,62,24,28,48].map(v=>`<i style="height:${v}%"></i>`).join('')+'</div>';
+function smart(q){q=q.toLowerCase();const S=stats();
+ if(/stock|run out|ingredient|order from|supplier/.test(q)){const low=ST.filter(x=>x[2]<25);return low.length?'Running low: '+low.map(x=>`<b>${x[0]}</b> (${x[1]}, out ${x[3]})`).join(', ')+'. Open Stock to order on WhatsApp.':'Stock looks healthy for tonight.'}
+ if(/staff|waiter|cashier|employee|who sold/.test(q)){const b=Object.entries(S.byS).sort((a,b)=>b[1]-a[1]);return 'Sales by staff today: '+b.map(x=>`${x[0]} ${fm(x[1])}`).join(' · ')+`. Leader: <b>${b[0][0]}</b>.`}
+ if(/worst|slow|least|remove/.test(q)){const w=S.top.slice(-3).map(x=>x[0]);return `Slowest sellers today: <b>${w.join(', ')}</b>. Consider a combo or taking one off the menu.`}
+ if(/best|top|popular|sell/.test(q))return 'Top sellers today: '+S.top.slice(0,5).map((x,i)=>`${i+1}. <b>${x[0]}</b> (${x[1]})`).join(' · ');
+ if(/deliver|talabat|careem|online/.test(q))return `Delivery is <b>${Math.round(S.del/ORD.length*100)}%</b> of today’s orders. ${DQ.filter(d=>d.st==='new').length} delivery orders are waiting to be accepted.`;
+ if(/void|refund|fraud|cancel|discount|theft/.test(q))return `Voids and refunds today: <b>${fm(S.lost)}</b>. Guardian has ${CASES.length} open case${CASES.length===1?'':'s'}; the biggest is “${CASES[0]?CASES[0].t:'none'}”.`;
+ if(/kitchen|wait|late|ticket/.test(q))return `${KDS.length} tickets in the kitchen, ${KDS.filter(k=>k.t>=900).length} running late.`;
+ return `Today so far: <b>${fm(S.sales)}</b> from ${S.P.length} orders, average ${fm(S.avg)}. Ask me about staff, best sellers, stock, delivery or voids.`}
 function answer(q){log(esc(q),'u');const t=log('<span class="typing"><span></span><span></span><span></span></span>','a');const f=QA.find(x=>x[0]===q);
- setTimeout(()=>{if(f){const[r,c]=f[1]();t.innerHTML=r+(c?chartMini():'')}else t.innerHTML='Looking at your live data… Today you’re at '+fm(11280)+'. For this demo, try one of the suggested questions.'},900)}
+ setTimeout(()=>{if(f){const[r,c]=f[1]();t.innerHTML=r+(c?chartMini():'')}else t.innerHTML=smart(q)},900)}
 $('sug').innerHTML=QA.map(x=>`<button>${x[0]}</button>`).join('');
 $('sug').onclick=e=>{const b=e.target.closest('button');if(b)answer(b.textContent)};
 $('send').onclick=()=>{const v=$('ask').value.trim();if(v){answer(v);$('ask').value=''}};$('ask').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
-log('Marhaba Omar 👋 I’m watching Al Bait Grill for you. Ask me anything, or tap <b>Start a demo call</b>.','a');
+log('Marhaba Omar 👋 I’m watching Al Bait Grill for you. Ask me anything about sales, staff, stock or delivery, or tap <b>Call Sufra now</b>.','a');
 $('callBtn').onclick=()=>{const lg=$('callLang').value;const _x=0,lines2=lg==='ar'?['«مرحبا عمر، المبيعات اليوم '+fm(11280)+'، أعلى بـ 12٪ من الاثنين الماضي.»','«تنبيه: تم إلغاء ثلاث طلبات بعد الدفع على الصندوق 2.»','«هل أبلغ عائشة، المديرة المناوبة؟»','أنت: «نعم، وأرسل لي التقرير.»','«تم. أُبلغت عائشة والتقرير على واتساب.»']:lg==='hi'?['“Namaste Omar ji, aaj ki sales '+fm(11280)+' hai, pichle Monday se 12% zyada.”','“Ek dikkat: Till 2 par payment ke baad teen items cancel hue.”','“Kya main manager Aisha ko bata doon?”','You: “Haan, aur report bhejo.”','“Ho gaya. Report WhatsApp par bhej di hai.”']:[`“Hi Omar, it’s Sufra. Sales are ${fm(11280)} so far, 12% above last Monday.”`,'“One concern: three items were cancelled after payment on Till 2 in the last 20 minutes.”','“Would you like me to alert Aisha, the manager on duty?”','You: “Yes, and send me the report.”','“Done. Aisha has been notified and your report is on WhatsApp.”'];let i=0,sec=0;
  $('call').innerHTML=`<div class="mu" style="color:#aaa">Sufra AI · +971 4 XXX XXXX</div><div class="av" style="width:86px;height:86px;font-size:36px;background:var(--co)">س</div><h2 style="color:#fff">Sufra Assistant</h2><div class="num" id="ct" style="color:#aaa">00:00</div><div class="wave">${Array.from({length:18},(_,i)=>`<i style="height:${20+((i*37)%50)}px;animation-delay:${i*.06}s"></i>`).join('')}</div><div class="cap" id="cap"></div><button class="end" id="endC" aria-label="End call">✕</button>`;
  $('callOv').hidden=false;const sp=()=>{if(i<lines2.length){$('cap').textContent=lines2[i++];ti=setTimeout(sp,2600)}};let ti;sp();const tk=setInterval(()=>{sec++;const c=$('ct');if(c)c.textContent=mmss(sec)},1000);
@@ -543,7 +561,7 @@ $('sumBtn').onclick=()=>{md.innerHTML=`<div style="display:flex;gap:10px;align-i
 const RAW=[['Zaatar Manakish','مناقيش زعتر',12,'Bakery'],['Cheese Manakish','مناقيش جبنة',15,'Bakery'],['Chicken Shawarma','شاورما دجاج',14,'Wraps'],['Falafel Wrap','لفافة فلافل',11,'Wraps'],['Halloumi Salad','سلطة حلوم',24,'Salads'],['Spanish Latte','سبانش لاتيه',18,'Coffee'],['Pistachio Kunafa','كنافة فستق',26,'Desserts']];
 $('paper').insertAdjacentHTML('beforeend',RAW.map(r=>`<div><span>${r[0]}</span><span>${r[2]}.00</span></div>`).join(''));
 $('scanBtn').onclick=()=>{$('beam').classList.remove('go');void $('beam').offsetWidth;$('beam').classList.add('go');$('ex').innerHTML='';$('exStat').textContent='Reading photo…';
- setTimeout(()=>{$('exStat').innerHTML='<b style="color:var(--mi)">7 dishes found · 5 categories · translated to Arabic</b>';$('ex').innerHTML=RAW.map((r,i)=>`<div class="exr" style="animation-delay:${i*.12}s"><b>${r[0]}</b><span style="font-family:'IBM Plex Sans Arabic'">${r[1]}</span><span class="pill p-am">${r[3]}</span><b class="num">${fm(r[2])}</b></div>`).join('')+`<div style="display:flex;gap:10px;margin-top:8px"><button class="btn co" id="pub">Publish to POS</button><button class="btn gh">Edit first</button></div>`;$('pub').onclick=()=>toast('Menu published to 4 devices')},2300)};
+ setTimeout(()=>{$('exStat').innerHTML='<b style="color:var(--mi)">7 dishes found · 5 categories · translated to Arabic</b>';$('ex').innerHTML=RAW.map((r,i)=>`<div class="exr" style="animation-delay:${i*.12}s"><b>${r[0]}</b><span style="font-family:'IBM Plex Sans Arabic'">${r[1]}</span><span class="pill p-am">${r[3]}</span><b class="num">${fm(r[2])}</b></div>`).join('')+`<div style="display:flex;gap:10px;margin-top:8px"><button class="btn co" id="pub">Publish to POS</button><button class="btn gh">Edit first</button></div>`;$('pub').onclick=()=>{RAW.forEach(r=>{if(!ITEMS.find(i=>i.n===r[0]))ITEMS.push({cat:'Café',n:r[0],ar:r[1],p:r[2],e:{Bakery:'🫓',Wraps:'🌯',Salads:'🥗',Coffee:'☕',Desserts:'🍰'}[r[3]],bg:'#f4ede6'})});renderPOS();renderMenuMgr();save();toast('7 dishes published to the POS under “Café”')}},2300)};
 /* ---- stock ---- */
 const ST=[['Lamb shoulder','6.5 kg',22,'8:10 pm','Al Rawdah Meats'],['Chicken thigh','18 kg',61,'Tomorrow','Al Rawdah Meats'],['Whole chicken','24 pcs',55,'Tomorrow','Al Rawdah Meats'],['Hammour fillet','3 kg',18,'7:50 pm','Deira Fish Market'],['Prawns','0 kg',0,'Sold out','Deira Fish Market'],['Basmati rice','40 kg',80,'4 days','Gulf Grains'],['Chickpeas','3 kg',14,'7:30 pm','Gulf Grains'],['Tahini','6 L',48,'2 days','Gulf Grains'],['Arabic bread','120 pcs',40,'Tomorrow','Lebanese Bakery'],['Parsley','2 bunches',9,'6:45 pm','Fresh Farms'],['Tomatoes','14 kg',66,'2 days','Fresh Farms'],['Milk','24 L',70,'2 days','Al Ain Dairy'],['Cardamom','400 g',35,'5 days','Spice Souk Traders'],['Saffron','20 g',62,'2 weeks','Spice Souk Traders']];
 const renderStock=()=>{$('lowC').textContent=ST.filter(s=>s[2]<25).length+' items will run out tonight';
@@ -621,16 +639,28 @@ QA.splice(3,0,["Compare this Ramadan to last year",()=>[`This Ramadan is <b>+18%
 $('sug').innerHTML=QA.map(x=>`<button>${x[0]}</button>`).join('');
 /* ---- orders history ---- */
 const CH=['Dine-in','Dine-in','Dine-in','Takeaway','Talabat','Careem','Deliveroo'],SF=['Ravi','Sara','Joseph','Fatima'],PM=['Card','Card','Cash','Apple Pay','Online'];
-const ORD=Array.from({length:64},(_,i)=>{const r=k=>(i*k*7919+k*31)%997;const n=1+r(3)%4,its=Array.from({length:n},(_,j)=>ITEMS[(r(5)+j*11)%ITEMS.length]);const ch=CH[r(7)%CH.length];const tot=its.reduce((a,b,j)=>a+b.p*(1+(r(j+2)%2)),0);const m=11*60+Math.floor(i*8.6);return{no:1041-i,tm:String(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m>=720?' pm':' am'),ch:ch==='Dine-in'?'Dine-in · T'+(1+r(11)%16):ch,its,st:SF[r(13)%4],pm:ch.startsWith('Dine')||ch==='Takeaway'?PM[r(17)%4]:'Online',tot,s:i===5?'Voided':i===9?'Refunded':'Paid'}}).reverse();
+const ORD=Array.from({length:64},(_,i)=>{const r=k=>(i*k*7919+k*31)%997;const n=1+r(3)%4,its=Array.from({length:n},(_,j)=>ITEMS[(r(5)+j*11)%ITEMS.length]);const ch=CH[r(7)%CH.length];const tot=its.reduce((a,b,j)=>a+b.p*(1+(r(j+2)%2)),0);const _n=new Date(),base=Math.min(Math.max(_n.getHours()*60+_n.getMinutes(),13*60),22*60+50),m=base-i*8;return{no:1041-i,h:Math.floor(m/60),tm:String(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m>=720?' pm':' am'),ch:ch==='Dine-in'?'Dine-in · T'+(1+r(11)%16):ch,its,st:SF[r(13)%4],pm:ch.startsWith('Dine')||ch==='Takeaway'?PM[r(17)%4]:'Online',tot,s:i===5?'Voided':i===9?'Refunded':'Paid'}}).reverse();
 function renderOrders(){const q=$('oQ').value.toLowerCase(),f=$('oF').value;const L=ORD.filter(o=>(f==='All channels'||o.ch.startsWith(f))&&(!q||(o.no+o.ch+o.st+o.its.map(i=>i.n).join()).toLowerCase().includes(q)));
  const paid=ORD.filter(o=>o.s==='Paid');$('oK').innerHTML=[['Orders today',ORD.length],['Revenue',fm(paid.reduce((a,o)=>a+o.tot,0))],['Average bill',fm(paid.reduce((a,o)=>a+o.tot,0)/paid.length)],['Delivery share',Math.round(ORD.filter(o=>!o.ch.startsWith('Dine')&&o.ch!=='Takeaway').length/ORD.length*100)+'%']].map(k=>`<div class="card kpi"><span class="mu sm">${k[0]}</span><b class="num">${k[1]}</b></div>`).join('');
  $('oT').innerHTML=L.slice().reverse().map(o=>`<tr><td class="num"><b>#${o.no}</b></td><td class="num mu">${o.tm}</td><td>${o.ch}</td><td><span style="display:inline-flex;gap:2px;margin-inline-end:6px">${o.its.slice(0,3).map(i=>i.e).join('')}</span><span class="mu sm">${o.its.map(i=>i.n).join(', ')}</span></td><td>${o.st}</td><td>${o.pm}</td><td class="num" style="text-align:end"><b>${fm(o.tot)}</b></td><td><span class="pill ${o.s==='Paid'?'p-mi':'p-co'}">${o.s}</span></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No orders match.</td></tr>'}
 $('oQ').oninput=renderOrders;$('oF').onchange=renderOrders;
+/* ---- menu manager ---- */
+function renderMenuMgr(){const q=$('mmQ').value.toLowerCase();const CATS=[...new Set(ITEMS.map(i=>i.cat))];$('aC').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
+ $('mmT').innerHTML=ITEMS.map((it,i)=>[it,i]).filter(([it])=>!q||it.n.toLowerCase().includes(q)||it.cat.toLowerCase().includes(q)).map(([it,i])=>`<tr><td><span style="margin-inline-end:8px">${it.e}</span><b>${esc(it.n)}</b> <span class="mu sm" style="font-family:'IBM Plex Sans Arabic'">${esc(it.ar||'')}</span></td><td>${esc(it.cat)}</td><td><input class="f num" type="number" min="0" step="0.5" value="${it.p}" data-pi="${i}" style="max-width:110px"></td><td><input type="checkbox" data-av="${i}" ${it.out?'':'checked'} style="width:22px;height:22px;accent-color:var(--mi)" aria-label="Available"></td><td><button class="btn gh" style="min-height:36px" data-del="${i}">Remove</button></td></tr>`).join('')}
+$('mmQ').oninput=renderMenuMgr;
+$('mmT').onchange=e=>{const t=e.target;if(t.dataset.pi){ITEMS[t.dataset.pi].p=Math.max(0,+t.value||0);toast(ITEMS[t.dataset.pi].n+' price updated')}if(t.dataset.av){ITEMS[t.dataset.av].out=!t.checked;toast(ITEMS[t.dataset.av].n+(t.checked?' is available':' marked sold out'))}renderPOS();save()};
+$('mmT').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.del){const it=ITEMS.splice(b.dataset.del,1)[0];toast(it.n+' removed from the menu');renderMenuMgr();renderPOS();save()}};
+$('mmAdd').onsubmit=e=>{e.preventDefault();const n=$('aN').value.trim();if(!n)return;ITEMS.push({cat:$('aC').value,n,ar:$('aA').value.trim(),p:+$('aP').value||0,e:'🍽️',bg:'#f4ede6'});$('mmAdd').reset();renderMenuMgr();renderPOS();save();toast(n+' added to the POS')};
+/* ---- persistence ---- */
+const KEY='sufra-pos-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:1,ITEMS:ITEMS.filter(i=>i.cat!=='Iftar'),ORD,KDS,TEN,ST,DQ,CASES,DV,TB,lines,ono,cur}))}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||d.v!==1)return;const put=(a,b)=>{if(Array.isArray(b))a.splice(0,a.length,...b)};put(ITEMS,d.ITEMS);put(ORD,d.ORD);put(TEN,d.TEN);put(ST,d.ST);put(DQ,d.DQ);put(CASES,d.CASES);put(DV,d.DV);put(TB,d.TB);if(Array.isArray(d.KDS))KDS=d.KDS;if(Array.isArray(d.lines))lines=d.lines;if(d.ono)ono=d.ono;if(d.cur&&CUR[d.cur]){cur=d.cur;$('cur').value=cur}}catch(e){}}
+restore();setInterval(save,4000);addEventListener('pagehide',save);
 /* ---- global ---- */
 $('cur').onchange=e=>{cur=e.target.value;renderPOS();renderOwner();renderTables();renderKDS();renderDeliv();renderGuard();renderOrders();renderStock()};
 $('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';drawChart()};
 $('lang').onclick=()=>{lang=lang==='en'?'ar':'en';document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang;$('lang').textContent=lang==='ar'?'English':'عربي';document.querySelectorAll('[data-t]').forEach(el=>{el.dataset.en=el.dataset.en||el.textContent;el.textContent=lang==='ar'?AR[el.dataset.t]:el.dataset.en});go(cv);renderPOS()};
-rail();renderPOS();renderTables();renderKDS();renderOwner();renderStock();renderAdmin();wiz();dots();renderDeliv();renderGuard();renderDev();renderOrders();
+rail();renderPOS();renderTables();renderKDS();renderOwner();renderStock();renderAdmin();wiz();dots();renderDeliv();renderGuard();renderDev();renderOrders();renderMenuMgr();
 }
 </script>
 </body></html>

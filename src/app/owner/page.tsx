@@ -71,19 +71,19 @@ export default function OwnerPage() {
       <div className="grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="mx-auto w-full max-w-[360px] rounded-[40px] border border-line bg-ink p-3 shadow-soft">
           <div className="flex h-[680px] flex-col overflow-hidden rounded-[30px] bg-bone">
-            <div className="px-5 pb-3 pt-7">
-              <div className="text-xs text-ink-faint">Today · live</div>
+            <div className="rounded-b-[28px] bg-sage-700 px-5 pb-4 pt-7 text-paper">
+              <div className="text-xs opacity-90">Good evening, Ahmed · today, live</div>
               <div className="tabular text-3xl font-semibold tracking-tight">{money(s.sales, s.country)}</div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="rounded-xl bg-paper py-2"><div className="tabular text-base font-semibold">{s.covers}</div>covers</div>
-                <div className="rounded-xl bg-paper py-2"><div className="tabular text-base font-semibold">{money(s.sales / s.covers, s.country).split(" ")[1]}</div>avg bill</div>
-                <div className="rounded-xl bg-sage-100 py-2 text-sage-700"><div className="text-base font-semibold">+12%</div>vs last Mon</div>
+                <div className="rounded-xl bg-paper/20 py-2"><div className="tabular text-base font-semibold">{s.covers}</div>covers</div>
+                <div className="rounded-xl bg-paper/20 py-2"><div className="tabular text-base font-semibold">{money(s.sales / s.covers, s.country).split(" ")[1]}</div>avg bill</div>
+                <div className="rounded-xl bg-butter-200 py-2 text-ink"><div className="text-base font-semibold">+12%</div>vs last Mon</div>
               </div>
             </div>
             <div ref={chatRef} className="flex-1 space-y-2 overflow-auto px-4 py-2">
               {msgs.map((m, i) => (
                 <div key={i} className={m.from === "me"
-                  ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-sage-700 px-3.5 py-2 text-sm text-paper"
+                  ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-ink px-3.5 py-2 text-sm text-paper"
                   : "animate-rise max-w-[88%] rounded-2xl rounded-bl-md bg-paper px-3.5 py-2 text-sm"}>{m.text}</div>
               ))}
             </div>
@@ -108,7 +108,7 @@ export default function OwnerPage() {
           </Card>
           <Card className="p-5">
             <h3 className="font-semibold">Nightly WhatsApp summary</h3>
-            <div className="mt-3 rounded-2xl rounded-tl-md bg-sage-100 p-4 text-[15px] text-ink">{summary}</div>
+            <div className="mt-3 rounded-2xl rounded-tl-md bg-mint-100 p-4 text-[15px] text-ink">{summary}</div>
             <Button className="mt-3" variant="outline" onClick={() => speak(summary)}><Play size={15} />Play voice note</Button>
           </Card>
           <Card className="p-5">

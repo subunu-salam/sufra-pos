@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Manrope, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Poppins, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { Shell } from "@/components/Shell";
 
-const sans = Manrope({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const sans = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
 const arabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600"], variable: "--font-arabic", display: "swap" });
 
 export const metadata: Metadata = {

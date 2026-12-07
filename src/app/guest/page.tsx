@@ -36,8 +36,8 @@ export default function GuestPage() {
       <div className="grid gap-8 lg:grid-cols-[360px_minmax(0,1fr)]">
         <div className="mx-auto w-full max-w-[360px] rounded-[40px] border border-line bg-ink p-3 shadow-soft">
           <div className="min-h-[620px] overflow-hidden rounded-[30px] bg-bone">
-            <div className="bg-sage-200 px-5 pb-5 pt-7">
-              <div className="text-xs text-sage-700">Al Bait Mandi</div>
+            <div className="rounded-b-[28px] bg-sage-700 px-5 pb-6 pt-7 text-paper">
+              <div className="text-xs opacity-90">Al Bait Mandi</div>
               <div className="text-xl font-semibold">Table 4</div>
             </div>
             <div className="space-y-2 p-4">
@@ -49,9 +49,9 @@ export default function GuestPage() {
               ))}
               <div className="pt-2" />
               {guests.map((g) => paid.includes(g) ? (
-                <div key={g} className="rounded-xl bg-sage-100 py-3 text-center text-sm font-medium text-sage-700">{g} has paid</div>
+                <div key={g} className="rounded-2xl bg-mint-100 py-3 text-center text-sm font-medium text-mint-600">{g} has paid</div>
               ) : (
-                <button key={g} onClick={() => payFor(g)} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-sm font-medium text-paper">
+                <button key={g} onClick={() => payFor(g)} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-ink text-sm font-medium text-paper">
                   <Apple size={16} />{g} pays {money(due(g), s.country)}
                 </button>
               ))}

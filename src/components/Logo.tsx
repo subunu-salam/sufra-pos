@@ -1,10 +1,10 @@
-export function Logo({ className = "h-8 w-8" }: { className?: string }) {
+export function Logo({ className = "h-9 w-9" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#4A6250" />
-      <circle cx="16" cy="17" r="8.5" fill="none" stroke="#F5F2EC" strokeWidth="2" />
-      <circle cx="16" cy="17" r="4" fill="#EFE1B3" />
-      <path d="M9 8.5h14" stroke="#EDD1CA" strokeWidth="2" strokeLinecap="round" />
+    <svg viewBox="0 0 36 36" className={className} aria-hidden>
+      <rect width="36" height="36" rx="11" fill="#EF6A45" />
+      <path d="M8 18h20a10 10 0 0 1-20 0Z" fill="#FFFFFF" />
+      <path d="M12 18c1-3 3-4 6-4s5 1 6 4" fill="none" stroke="#FBD677" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M21 7.5 25.5 15M24.5 7 27.5 13" stroke="#2B2739" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }

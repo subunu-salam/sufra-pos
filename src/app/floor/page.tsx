@@ -31,7 +31,7 @@ export default function FloorPage() {
       </div>
       <div className="space-y-6">
         {zones.map((z) => (
-          <section key={z} className="rounded-xl2 border border-line bg-[#EFEBE3] p-5">
+          <section key={z} className="rounded-xl2 bg-[#F7E9DE] p-5">
             <h2 className="mb-4 text-sm font-medium text-ink-soft">{z}</h2>
             <div className="flex flex-wrap gap-4">
               {s.tables.filter((t) => t.zone === z).map((t) => (

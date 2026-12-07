@@ -26,9 +26,9 @@ The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with th
 ## Tech stack
 
 - Next.js 14 (App Router) with TypeScript
-- Tailwind CSS with a custom pastel palette (`tailwind.config.ts`)
+- Tailwind CSS with a warm coral palette (`tailwind.config.ts`)
 - React context for shared demo state (`src/lib/store.tsx`)
-- lucide-react icons, Manrope and IBM Plex Sans Arabic via `next/font`
+- lucide-react icons, Poppins and IBM Plex Sans Arabic via `next/font`
 
 ## Run locally
 

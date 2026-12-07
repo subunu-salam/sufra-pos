@@ -5,24 +5,30 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bone: "#F5F2EC",
-        paper: "#FBFAF7",
-        line: "#E6E1D8",
-        ink: { DEFAULT: "#2E302C", soft: "#6B6F68", faint: "#9A9D96" },
-        sage: { 100: "#E7EEE4", 200: "#D3E0CF", 400: "#9DB59A", 600: "#5E7A61", 700: "#4A6250" },
-        sky: { 100: "#E6EEF3", 200: "#CFDDE7", 600: "#557189" },
-        blush: { 100: "#F6E7E3", 200: "#EDD1CA", 600: "#A9614F" },
-        butter: { 100: "#F7F0DA", 200: "#EFE1B3", 600: "#8F7531" },
-        lilac: { 100: "#EEEAF4", 200: "#DCD4EA", 600: "#6E6090" },
+        bone: "#FBF3EC",
+        paper: "#FFFFFF",
+        line: "#F1E4D9",
+        ink: { DEFAULT: "#2B2739", soft: "#6E6878", faint: "#A59FAE" },
+        // primary coral
+        sage: { 100: "#FFEDE6", 200: "#FFD5C6", 400: "#F99B7C", 600: "#F47A57", 700: "#EF6A45" },
+        // lavender blue
+        sky: { 100: "#EEEDFB", 200: "#DCD9F5", 600: "#5B54A8" },
+        // rose for alerts
+        blush: { 100: "#FDE8E6", 200: "#F8C7C2", 600: "#D4483F" },
+        // sunny yellow
+        butter: { 100: "#FFF4D9", 200: "#FBD677", 600: "#A8740F" },
+        lilac: { 100: "#F2ECFB", 200: "#E2D5F5", 600: "#7A58A8" },
+        mint: { 100: "#E5F5EC", 600: "#2F8A5B" },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         arabic: ["var(--font-arabic)", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(46,48,44,.04), 0 4px 16px rgba(46,48,44,.05)",
+        soft: "0 1px 2px rgba(120,70,40,.04), 0 8px 24px rgba(120,70,40,.06)",
+        lift: "0 12px 32px rgba(239,106,69,.22)",
       },
-      borderRadius: { xl2: "1.25rem" },
+      borderRadius: { xl2: "1.5rem" },
     },
   },
   plugins: [],

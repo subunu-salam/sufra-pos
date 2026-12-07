@@ -26,7 +26,7 @@ The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with th
 
 ## Standalone showcase demo
 
-`public/showcase/index.html` is a single-file sales demo of the whole product, served at **`/showcase/index.html`** once deployed. It needs no build and also opens straight from the file.
+`public/showcase/index.html` is a single-file sales demo of the whole product, served as the **home page (`/`)** once deployed (see `next.config.mjs`; the old routes such as `/pos` redirect to it). It needs no build and also opens straight from the file.
 
 - Staff PIN login (demo PIN 1234) and Face ID clock-in
 - POS with 55 dishes, modifiers, deals, AI upsell, voice ordering, split bills, card / cash / Apple Pay, ZATCA QR (SAR) and GST (INR) receipts
@@ -35,7 +35,7 @@ The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with th
 - Photo-to-menu, stock forecast with WhatsApp supplier orders, restaurant sign-up and DevX admin with device management
 - Ramadan mode, offline test, Arabic RTL, light and dark themes, all GCC currencies and INR
 
-All data in it is sample data.
+Orders, menu changes, sign-ups and stock are saved in the browser (localStorage), so the app keeps its state between visits. Voice ordering uses the browser’s speech recognition where available.
 
 ## Tech stack
 

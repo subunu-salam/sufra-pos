@@ -26,7 +26,7 @@ The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with th
 
 ## Standalone showcase demo
 
-`public/showcase/index.html` is a single-file sales demo of the whole product, served as the **home page (`/`)** once deployed (see `next.config.mjs`; the old routes such as `/pos` redirect to it). It needs no build and also opens straight from the file.
+`public/showcase/index.html` is a single-file sales demo of the whole product, served at **`/showcase`** (linked from the sidebar); the Next.js app is the home page. It needs no build and also opens straight from the file.
 
 - Staff PIN login (demo PIN 1234) and Face ID clock-in
 - POS with 55 dishes, modifiers, deals, AI upsell, voice ordering, split bills, card / cash / Apple Pay, ZATCA QR (SAR) and GST (INR) receipts

@@ -6,7 +6,7 @@ import clsx from "clsx";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Bell, Search, SlidersHorizontal, Play, Square, Wifi, WifiOff, MoonStar, Languages, Zap, PanelLeftClose, PanelLeftOpen,
-  MoreHorizontal, ChevronDown, Check, Globe,
+  MoreHorizontal, ChevronDown, Check, Globe, ExternalLink,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { NAV, ALL_NAV, MOBILE_TABS } from "./nav";
@@ -151,6 +151,10 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-line p-4">
+          <a href="/showcase" title="Full showcase"
+            className={clsx("mb-3 flex h-10 items-center gap-2 rounded-2xl bg-butter-100 px-3 text-xs font-medium text-butter-600 hover:bg-butter-200", collapsed && "justify-center px-0")}>
+            <ExternalLink size={15} />{!collapsed && "Open full showcase"}
+          </a>
           <div className={clsx("flex items-center gap-3", collapsed && "justify-center")}>
             <span className="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-butter-200 text-sm font-bold">RK</span>
             {!collapsed && <div className="flex-1 leading-tight"><div className="text-sm font-semibold">Rashid Khan</div><div className="text-xs text-ink-faint">Cashier · Al Bait Mandi</div></div>}

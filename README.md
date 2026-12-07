@@ -17,6 +17,7 @@ This repository is the **interactive demo**. Everything runs in the browser with
 | Inventory | `/inventory` | Stock forecast and one-tap supplier orders on WhatsApp |
 | Menu import | `/menu-import` | Photo of a paper menu becomes a bilingual digital menu |
 | Menu insights | `/insights` | Margin and popularity per dish, price simulator |
+| Sign up | `/signup` | Restaurant registration: country, billing currency (AED, SAR, KWD, QAR, BHD, OMR, INR), details and plan; new sign-ups land in Partners as Pending |
 | Partners | `/admin` | Sufra's own panel to approve restaurants and assign terminals |
 
 The top bar also has a country switch (AED, SAR, KWD, QAR, BHD, OMR, INR with the matching VAT or GST), Arabic, an offline mode, Iftar mode and a **Guided tour** that walks through the whole product in about 40 seconds.

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { COUNTRIES, INITIAL_TABLES, menuItem, type Country, type Table, type TableStatus } from "./data";
+import { COUNTRIES, INITIAL_TABLES, RESTAURANTS, type Restaurant, menuItem, type Country, type Table, type TableStatus } from "./data";
 
 export interface CartLine { id: string; qty: number; note?: string }
 export interface Ticket { no: number; table: number | null; channel: string; lines: CartLine[]; createdAt: number }
@@ -46,6 +46,8 @@ function useStoreValue() {
   const [recovered, setRecovered] = useState(3860);
   const [soldOut] = useState<string[]>(["fh"]);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [partners, setPartners] = useState<Restaurant[]>(RESTAURANTS);
+  const addPartner = useCallback((r: Restaurant) => setPartners((p) => [r, ...p]), []);
 
   const toast = useCallback((text: string) => {
     const id = Math.random();
@@ -134,7 +136,7 @@ function useStoreValue() {
     country, setCountry, arabic, setArabic, offline, queued, toggleOffline, rush, setRush,
     cart, setCart, addToCart, removeLine, discount, toggleDiscount, totals, orderType, setOrderType, tableNo, setTableNo,
     tables, setTableStatus, tickets, sendToKitchen, bump, pay, sales, covers, flags, raiseFlag, recovered, soldOut,
-    toasts, toast,
+    toasts, toast, partners, setPartners, addPartner,
   };
 }
 

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { useStore } from "@/lib/store";
-import { RESTAURANTS, type Restaurant } from "@/lib/data";
 import { Badge, Button, Card, PageHeader } from "@/components/ui";
 
 export default function AdminPage() {
   const s = useStore();
-  const [list, setList] = useState<Restaurant[]>(RESTAURANTS);
+  const list = s.partners;
+  const setList = s.setPartners;
   const approve = (i: number) => {
     setList(list.map((r, k) => (k === i ? { ...r, status: "Live" } : r)));
     s.toast(`${list[i].name} approved. Terminals assigned and login sent.`);
@@ -15,7 +15,7 @@ export default function AdminPage() {
   const live = list.filter((r) => r.status === "Live").length;
   return (
     <>
-      <PageHeader title="Partners" sub="Restaurants sign up and choose their country and currency. The Sufra team approves them and assigns terminals." />
+      <PageHeader title="Partners" sub="Restaurants sign up and choose their country and currency. The Sufra team approves them and assigns terminals." action={<Link href="/signup"><Button variant="primary">New sign-up</Button></Link>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         {[["Live restaurants", live], ["Awaiting approval", list.length - live], ["Terminals deployed", list.filter((r) => r.status === "Live").reduce((n, r) => n + r.terminals, 0)]].map(([k, v]) => (
           <Card key={k} className="p-5"><div className="text-sm text-ink-soft">{k}</div><div className="tabular mt-1 text-3xl font-semibold">{v}</div></Card>

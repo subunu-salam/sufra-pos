@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import clsx from "clsx";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  ChefHat, LayoutGrid, MonitorSmartphone, QrCode, Smartphone, ShieldCheck, Package, ScanLine, TrendingUp, Building2,
+  ChefHat, LayoutGrid, MonitorSmartphone, QrCode, Smartphone, ShieldCheck, Package, ScanLine, TrendingUp, Building2, UserPlus,
   Wifi, WifiOff, MoonStar, Play, Languages, Square,
 } from "lucide-react";
 import { Logo } from "./Logo";
@@ -27,7 +27,7 @@ const NAV = [
     { href: "/menu-import", label: "Menu import", icon: ScanLine },
     { href: "/insights", label: "Menu insights", icon: TrendingUp },
   ]},
-  { group: "Platform", items: [{ href: "/admin", label: "Partners", icon: Building2 }] },
+  { group: "Platform", items: [{ href: "/signup", label: "Sign up", icon: UserPlus }, { href: "/admin", label: "Partners", icon: Building2 }] },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

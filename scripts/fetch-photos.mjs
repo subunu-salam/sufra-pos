@@ -4,7 +4,14 @@ import { readFile, mkdir, access, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const html = await readFile("public/showcase/index.html", "utf8");
-const urls = [...new Set(html.match(/https:\/\/www\.the(?:meal|cocktail)db\.com\/images\/media\/(?:meals|drink)\/[\w-]+\.jpg/g) || [])];
+// Photo links are written as IMG_M+'file.jpg' (meals) and IMG_D+'file.jpg' (drinks)
+const MEAL = "https://www.themealdb.com/images/media/meals/";
+const DRINK = "https://www.thecocktaildb.com/images/media/drink/";
+const urls = [...new Set([
+  ...[...html.matchAll(/IMG_M\+'([\w-]+\.jpg)'/g)].map((m) => MEAL + m[1]),
+  ...[...html.matchAll(/IMG_D\+'([\w-]+\.jpg)'/g)].map((m) => DRINK + m[1]),
+  ...(html.match(/https:\/\/www\.the(?:meal|cocktail)db\.com\/images\/media\/(?:meals|drink)\/[\w-]+\.jpg/g) || []),
+])];
 const dir = "public/showcase/img";
 await mkdir(dir, { recursive: true });
 

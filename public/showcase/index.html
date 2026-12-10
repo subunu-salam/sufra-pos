@@ -796,6 +796,17 @@ document.addEventListener('click',e=>{if(e.target.closest('#tmAdd')){STAFF.push(
  if(b.dataset.act==='eye'){showPin=showPin===i?-1:i;renderTeam()}
  if(b.dataset.act==='acc'){const a=st[6]||(st[6]=[]),k=b.dataset.k,j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);b.setAttribute('aria-pressed',j<0);saveTeam()}
  if(b.dataset.act==='rm'){STAFF.splice(i,1);teamChanged();renderTeam();toast(st[0]+' removed')}});
+
+/* responsive helpers: phone app switcher, order bar, tablet sidebar */
+(()=>{const top=document.querySelector('.top');const ma=document.createElement('div');ma.className='m-apps';ma.setAttribute('role','tablist');top.after(ma);
+ const drawMA=()=>{ma.innerHTML=Object.entries(SUITE).map(([k,o])=>`<button data-app="${k}" role="tab" aria-selected="${k===app}">${SVG(o.icon)}<span>${o.label}</span></button>`).join('')};
+ addEventListener('sufra:nav',drawMA);drawMA();
+ const vob=document.createElement('button');vob.className='vob';vob.type='button';document.getElementById('app').appendChild(vob);
+ vob.onclick=()=>{const t=document.querySelector('.tk');t&&t.scrollIntoView({behavior:'smooth',block:'start'})};
+ const upd=()=>{const t=document.querySelector('.tk'),on=cv==='pos'&&innerWidth<=1050&&t;vob.hidden=!on;if(!on)return;const r=t.getBoundingClientRect();if(r.top<innerHeight*.6){vob.hidden=true;return}const n=t.querySelectorAll('.ln').length,c=t.querySelector('.btn.co');vob.innerHTML=`<span class="vob-n">${n}</span><span>View order</span><b>${c?esc(c.textContent.replace(/charge/i,'').trim()):''}</b>`};
+ setInterval(upd,600);addEventListener('scroll',upd,true);
+ const tab=()=>{let pref=null;try{pref=localStorage.getItem('sufra-sb')}catch(e){}if(pref===null){$('app').classList.toggle('sb-mini',innerWidth>700&&innerWidth<=1180)}};tab();addEventListener('resize',tab);
+})();
 /* kitchen insights */
 let kRange='today';
 function renderKins(){const m={today:1,week:6.4,month:27}[kRange];const top=[['Mixed Grill',124],['Chicken Machboos',102],['Chicken Shawarma',96],['Lamb Mandi',81],['Kunafa',74],['Hummus',66]];
@@ -825,8 +836,8 @@ $('palL').onclick=e=>{const b=e.target.closest('button[data-n]');if(b)palRun(pit
 $('palL').onmousemove=e=>{const b=e.target.closest('button[data-n]');if(b&&+b.dataset.n!==psel){psel=+b.dataset.n;[...$('palL').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-selected',x===b))}};
 pal.onclick=e=>{if(e.target===pal)palClose()};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.hidden?palOpen():palClose()}else if(e.key==='Escape'&&!pal.hidden)palClose()});
-document.addEventListener('click',e=>{const ab=e.target.closest('[data-app]');if(ab){setApp(ab.dataset.app);go(SUITE[ab.dataset.app].groups[0][1][0]);return}if(e.target.closest('[data-pal],#palBtn,#mMore'))palOpen();if(e.target.closest('#sbCol')){$('app').classList.toggle('sb-mini');try{localStorage.setItem('sufra-sb',$('app').classList.contains('sb-mini')?'1':'')}catch(x){}}});
-try{if(localStorage.getItem('sufra-sb'))$('app').classList.add('sb-mini')}catch(x){}
+document.addEventListener('click',e=>{const ab=e.target.closest('[data-app]');if(ab){setApp(ab.dataset.app);go(SUITE[ab.dataset.app].groups[0][1][0]);return}if(e.target.closest('[data-pal],#palBtn,#mMore'))palOpen();if(e.target.closest('#sbCol')){$('app').classList.toggle('sb-mini');try{localStorage.setItem('sufra-sb',$('app').classList.contains('sb-mini')?'1':'0')}catch(x){}}});
+try{if(localStorage.getItem('sufra-sb')==='1')$('app').classList.add('sb-mini')}catch(x){}
 /* mobile tab bar */
 const mb=document.createElement('nav');mb.className='mbar';mb.setAttribute('aria-label','Main');document.getElementById('app').appendChild(mb);
 const mbDraw=()=>{mb.innerHTML=[...new Set(GROUPS.flatMap(g=>g[1]))].slice(0,4).map(k=>`<button data-v="${k}" aria-current="${k===cv}"><span>${SVG(k)}</span>${esc(lang==='ar'?AR[k]:NAV.find(n=>n[0]===k)[1])}</button>`).join('')+`<button id="mMore"><span>${isvg('more')}</span>More</button>`};
@@ -1393,5 +1404,69 @@ input,textarea,.bar input,.sr input,select{box-shadow:var(--neo-in)!important;bo
 .tm-acc button[aria-pressed=true]{background:var(--co);color:#F4EFEA;box-shadow:0 4px 10px #9A161F33}
 .tm-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ln);padding-top:12px}
 .tm-rm{font-size:12.5px;font-weight:600;color:var(--co)}
+
+/* ===== v11: responsive pass: phone, iPad portrait/landscape, laptop ===== */
+.m-apps,.vob{display:none}
+/* tablets & small laptops: quieter top bar (these controls live in Ctrl K / More) */
+@media(max-width:1180px){
+ #lang,#offBtn,#theme,.live,#clock{display:none!important}
+ .crumb span,.crumb i{display:none}
+ .tb-cur{padding:0 4px 0 10px}.tb-cur select{max-width:76px}
+ .floor{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))!important;gap:18px 12px!important;padding:20px!important}
+ .floor .tb{width:112px!important;height:112px!important}
+ .ki-dishes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* order panel below the menu: floating "View order" bar */
+@media(max-width:1050px){
+ .vob:not([hidden]){display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:45;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:99px;background:var(--co);color:#F4EFEA;font-weight:600;font-size:14.5px;box-shadow:0 14px 30px #9A161F55;animation:fadeup .3s both;white-space:nowrap}
+ .vob-n{min-width:30px;height:30px;border-radius:99px;background:#F4EFEA;color:var(--co);display:grid;place-items:center;font-size:13px}
+ .vob b{font-weight:600;opacity:.95}
+ .tk{scroll-margin-top:80px}
+}
+/* phones */
+@media(max-width:700px){
+ .m-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 14px 0;padding:4px;border-radius:16px;background:var(--bg);box-shadow:var(--neo-in);position:sticky;top:64px;z-index:20}
+ .m-apps button{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:12px;font-size:13px;font-weight:600;color:var(--mu)}
+ .m-apps svg{width:17px;height:17px}
+ .m-apps button[aria-selected=true]{background:var(--bg);color:var(--co);box-shadow:var(--neo-s)}
+ .vob:not([hidden]){bottom:92px}
+ .view{padding:14px 14px 120px!important}
+ .tb-cur,.tb-search{display:none!important}
+ /* offers: swipeable cards, first one aligned to the edge */
+ .promos{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}
+ .promos::-webkit-scrollbar{display:none}
+ .promo{flex:0 0 84%;scroll-snap-align:start;min-height:128px!important}
+ .promo>div{max-width:62%!important}.promo img{width:104px!important;height:104px!important;top:50%!important;right:-14px!important;transform:translateY(-50%) rotate(-6deg)!important}
+ .promo h3{font-size:17px!important;max-width:none!important}
+ .cats{flex-wrap:nowrap!important;overflow-x:auto;margin:0 -14px;padding:4px 14px 10px}
+ .cats button{flex:none}
+ .sec{flex-wrap:wrap}
+ /* orders: each row becomes a compact card */
+ #v-orders .card.scroll{overflow:visible}
+ #v-orders table thead{display:none}
+ #v-orders table,#v-orders tbody{display:block}
+ #v-orders tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 2px;border-bottom:1px solid var(--ln)}
+ #v-orders td{border:0!important;padding:0!important;text-align:start!important}
+ #v-orders td:nth-child(1){order:1;font-size:15px}
+ #v-orders td:nth-child(8){order:2;justify-self:end}
+ #v-orders td:nth-child(3){order:3;color:var(--mu);font-size:13px}
+ #v-orders td:nth-child(2){order:4;justify-self:end;color:var(--mu);font-size:13px}
+ #v-orders td:nth-child(4){order:5;grid-column:1/-1;font-size:13px}
+ #v-orders td:nth-child(5){order:6;color:var(--mu);font-size:12.5px}
+ #v-orders td:nth-child(7){order:7;justify-self:end;font-weight:600}
+ #v-orders td:nth-child(6){display:none}
+ #v-orders input.f,#v-orders select.f{max-width:none!important;flex:1 1 140px}
+ /* floor: three tables per row */
+ .floor{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 8px!important;padding:14px!important}
+ .floor .tb{width:94px!important;height:94px!important;padding:8px}
+ .floor .tb small{font-size:10.5px}
+ .kpis,.ki-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .ki-dishes{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tm-grid{grid-template-columns:1fr}
+ .top{gap:6px!important}
+}
+
+@media(max-width:1050px){.vob:not([hidden]){left:0!important;right:0!important;margin:0 auto;width:max-content;transform:none!important}}
+@media(max-width:700px){#v-orders .card h3{flex:1 1 100%!important}}
 </style>
 </body></html>

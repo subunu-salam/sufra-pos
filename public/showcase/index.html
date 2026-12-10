@@ -807,6 +807,12 @@ document.addEventListener('click',e=>{if(e.target.closest('#tmAdd')){STAFF.push(
  setInterval(upd,600);addEventListener('scroll',upd,true);
  const tab=()=>{let pref=null;try{pref=localStorage.getItem('sufra-sb')}catch(e){}if(pref===null){$('app').classList.toggle('sb-mini',innerWidth>700&&innerWidth<=1180)}};tab();addEventListener('resize',tab);
 })();
+
+/* phone login: always fit the visible screen */
+(()=>{const fit=()=>{const el=document.querySelector('.lg-pin'),lg=$('login');if(!el||lg.hidden)return;el.style.zoom='';if(innerWidth>900)return;
+ const kids=[...el.children].filter(c=>c.offsetParent);if(!kids.length)return;const bottom=Math.max(...kids.map(c=>c.getBoundingClientRect().bottom))+12,top=el.getBoundingClientRect().top,h=(window.visualViewport?visualViewport.height:innerHeight);
+ const need=bottom-top;if(need>h){el.style.zoom=Math.max(.6,h/need).toFixed(3)}};
+ addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);addEventListener('load',fit);setTimeout(fit,50);setTimeout(fit,900);document.fonts&&document.fonts.ready.then(fit);})();
 /* kitchen insights */
 let kRange='today';
 function renderKins(){const m={today:1,week:6.4,month:27}[kRange];const top=[['Mixed Grill',124],['Chicken Machboos',102],['Chicken Shawarma',96],['Lamb Mandi',81],['Kunafa',74],['Hummus',66]];
@@ -1490,5 +1496,8 @@ input,textarea,.bar input,.sr input,select{box-shadow:var(--neo-in)!important;bo
  #faceBtn{min-height:42px}
 }
 @media(max-width:900px) and (max-height:700px){.pin-hello,#lgOutlet{display:none}.pad button{height:46px!important}}
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:900px){#login{background:var(--bg);min-height:100svh;overflow:hidden}.lg-pin{min-height:0!important}}
 </style>
 </body></html>

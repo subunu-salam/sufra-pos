@@ -5,6 +5,15 @@ const OLD = ["pos", "kitchen", "floor", "guest", "owner", "guardian", "inventory
 
 const nextConfig = {
   reactStrictMode: true,
+  // Dish photos are resized, converted to WebP/AVIF and cached on Vercel's CDN.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "www.themealdb.com", pathname: "/images/**" },
+      { protocol: "https", hostname: "www.thecocktaildb.com", pathname: "/images/**" },
+    ],
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400,
+  },
   async rewrites() {
     return { beforeFiles: [{ source: "/", destination: "/showcase/index.html" }] };
   },

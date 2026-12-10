@@ -10,6 +10,7 @@ const DRINK = "https://www.thecocktaildb.com/images/media/drink/";
 const urls = [...new Set([
   ...[...html.matchAll(/IMG_M\+'([\w-]+\.jpg)'/g)].map((m) => MEAL + m[1]),
   ...[...html.matchAll(/IMG_D\+'([\w-]+\.jpg)'/g)].map((m) => DRINK + m[1]),
+  ...[...html.matchAll(/RU\+'((?:men|women)\/\d+\.jpg)'/g)].map((m) => "https://randomuser.me/api/portraits/" + m[1]),
   ...(html.match(/https:\/\/www\.the(?:meal|cocktail)db\.com\/images\/media\/(?:meals|drink)\/[\w-]+\.jpg/g) || []),
 ])];
 const dir = "public/showcase/img";
@@ -17,7 +18,7 @@ await mkdir(dir, { recursive: true });
 
 let ok = 0, skip = 0, fail = 0;
 await Promise.all(urls.map(async (u) => {
-  const file = path.join(dir, u.split("/").pop());
+  const file = path.join(dir, u.includes("randomuser.me") ? "staff-" + u.split("/").slice(-2).join("-") : u.split("/").pop());
   try { await access(file); skip++; return; } catch {}
   // TheMealDB serves a lighter resized copy at /medium; drinks only have the original
   const src = u.includes("themealdb") ? u + "/medium" : u;

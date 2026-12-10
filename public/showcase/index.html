@@ -218,6 +218,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
 .dc .lg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800}
 </style>
 <section class="view" id="v-kins" hidden><div id="kinsBody"></div></section>
+<section class="view" id="v-team" hidden><div id="teamBody"></div></section>
 <section class="view" id="v-deliv" hidden>
  <div class="apps" id="apps"></div>
  <div class="dq" id="dq"></div>
@@ -408,35 +409,40 @@ let cur='AED';
 const fm=a=>{const k=CUR[cur];return cur+' '+(a*k.r).toLocaleString('en',{minimumFractionDigits:k.d,maximumFractionDigits:k.d})};
 $('cur').innerHTML=Object.keys(CUR).map(c=>`<option>${c}</option>`).join('');
 /* ---- i18n ---- */
-const AR={kins:'تحليلات المطبخ',pos:'البيع',tables:'الطاولات',kds:'المطبخ',owner:'المالك',ai:'المساعد',menu:'القائمة',stock:'المخزون',onboard:'التسجيل',admin:'الإدارة',hold:'تعليق',disc:'خصم',split:'تقسيم',kot:'إلى المطبخ',online:'متصل',whoS:'من في المناوبة؟',charge:'الدفع'};
+const AR={team:'الفريق',kins:'تحليلات المطبخ',pos:'البيع',tables:'الطاولات',kds:'المطبخ',owner:'المالك',ai:'المساعد',menu:'القائمة',stock:'المخزون',onboard:'التسجيل',admin:'الإدارة',hold:'تعليق',disc:'خصم',split:'تقسيم',kot:'إلى المطبخ',online:'متصل',whoS:'من في المناوبة؟',charge:'الدفع'};
 let lang='en';
 /* ---- staff & login ---- */
-const STAFF=[['Ravi','Cashier','#d9542b'],['Aisha','Manager','#2f7de1'],['Omar','Owner','#17a673'],['Joseph','Waiter','#f3a21d'],['Sara','Cashier','#9b51e0'],['Imran','Chef','#5b2412']];
+const RU='https://randomuser.me/api/portraits/';const STAFF_ORIG={};
+const STAFF=[['Ravi','Cashier','#9A161F',RU+'men/75.jpg','1234','ravi@albaitgrill.ae',['pos','waiter']],['Aisha','Manager','#9A161F',RU+'women/44.jpg','1234','aisha@albaitgrill.ae',['pos','waiter','kitchen']],['Omar','Owner','#9A161F',RU+'men/46.jpg','1234','omar@albaitgrill.ae',['pos','waiter','kitchen','owner']],['Joseph','Waiter','#9A161F',RU+'men/22.jpg','1234','joseph@albaitgrill.ae',['waiter']],['Sara','Cashier','#9A161F',RU+'women/68.jpg','1234','sara@albaitgrill.ae',['pos']],['Imran','Chef','#9A161F',RU+'men/85.jpg','1234','imran@albaitgrill.ae',['kitchen']]];
+try{const saved=JSON.parse(localStorage.getItem('sufra-team')||'null');if(Array.isArray(saved)&&saved.length)STAFF.splice(0,STAFF.length,...saved)}catch(e){}
+const saveTeam=()=>{try{localStorage.setItem('sufra-team',JSON.stringify(STAFF))}catch(e){}};
+const staffImg=st=>{const u=st[3];if(!u)return null;if(u.startsWith('data:'))return u;const f='staff-'+u.split('/').slice(-2).join('-');STAFF_ORIG[f]=u;return location.protocol.startsWith('http')?`/_next/image?url=${encodeURIComponent('/showcase/img/'+f)}&w=128&q=75`:u};
+const avHtml=st=>{const u=staffImg(st);return u?`<img src="${u}" alt="" loading="eager" decoding="async">`:esc(st[0][0])};
 let who=STAFF[0],pin='';
 const SHIFT={Ravi:'Till 1 · 5 – 11 pm',Aisha:'Floor lead · 4 pm – close',Omar:'Owner access',Joseph:'Tables 1 – 8 · 6 pm – close',Sara:'Till 2 · 5 – 11 pm',Imran:'Grill station · 3 – 11 pm'};
-$('staff').innerHTML=STAFF.map((s,i)=>`<button class="sp" data-i="${i}" aria-pressed="${i===0}" aria-label="${s[0]}, ${s[1]}"><span class="sp-av"><span class="av">${s[0][0]}</span><i class="sp-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i></span><b>${s[0]}</b><small>${s[1]}</small></button>`).join('');
+$('staff').innerHTML=STAFF.map((s,i)=>`<button class="sp" data-i="${i}" aria-pressed="${i===0}" aria-label="${s[0]}, ${s[1]}"><span class="sp-av"><span class="av">${avHtml(s)}</span><i class="sp-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i></span><b>${s[0]}</b><small>${s[1]}</small></button>`).join('');
 const spHi=()=>{const el=$('spHi');if(!el)return;el.classList.remove('in');void el.offsetWidth;el.innerHTML=`<em>Welcome back, <b>${who[0]}</b></em><span>${SHIFT[who[0]]||who[1]}</span>`;el.classList.add('in')};
 $('staff').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=STAFF[b.dataset.i];[...$('staff').children].forEach(x=>x.setAttribute('aria-pressed',x===b));pin='';dots();spHi()};
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 const dots=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<pin.length));
 $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(k==='⌫')pin=pin.slice(0,-1);else if(k==='✓'||pin.length>=3){if(k!=='✓')pin+=k;
-  if(pin==='1234'){enter()}else if(pin.length===4){$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');pin='';dots()},400)}}
+  if(pin===(who[4]||'1234')){enter()}else if(pin.length===4){$('dots').classList.add('shake');setTimeout(()=>{$('dots').classList.remove('shake');pin='';dots()},400)}}
  else pin+=k;dots()};
-function enter(){$('login').hidden=true;$('app').hidden=false;$('app').classList.add('intro');setTimeout(()=>$('app').classList.remove('intro'),1200);indTop=null;$('meAv').textContent=who[0][0];$('meAv').style.background=who[2];$('meName').textContent=who[0]+' · '+who[1];go(who[1]==='Owner'?'owner':'pos')}
+function enter(){$('login').hidden=true;$('app').hidden=false;$('app').classList.add('intro');setTimeout(()=>$('app').classList.remove('intro'),1200);indTop=null;$('meAv').innerHTML=avHtml(who);$('meAv').style.background='';$('meName').textContent=who[0]+' · '+who[1];go(who[1]==='Owner'?'owner':'pos')}
 /* ---- nav ---- */
 const ic={pos:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',tables:'<circle cx="12" cy="12" r="5"/><circle cx="4" cy="12" r="1.5"/><circle cx="20" cy="12" r="1.5"/><circle cx="12" cy="4" r="1.5"/><circle cx="12" cy="20" r="1.5"/>',kds:'<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 6c0-2 2-2 2-4M14 6c0-2 2-2 2-4"/>',owner:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',ai:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',menu:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',stock:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',onboard:'<path d="M12 5v14M5 12h14"/>',admin:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
 ic.orders='<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>';AR.orders='الطلبات';ic.deliv='<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>';ic.guard='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
 AR.deliv='التوصيل';AR.guard='الحماية';
-const NAV=[['pos','POS','Point of sale'],['tables','Tables','Floor plan'],['kds','Orders','Current orders'],['kins','Insights','Kitchen insights'],['deliv','Delivery','Delivery apps'],['orders','Orders','Order history'],['owner','Owner','Owner dashboard'],['guard','Guardian','Fraud & leakage guard'],['ai','Assistant','Sufra AI'],['menu','Menu AI','Photo-to-menu'],['stock','Stock','Inventory'],['onboard','Sign up','Register a restaurant'],['admin','Admin','DevX super admin']];
+const NAV=[['pos','POS','Point of sale'],['tables','Tables','Floor plan'],['kds','Orders','Current orders'],['kins','Insights','Kitchen insights'],['team','Team','Team & access'],['deliv','Delivery','Delivery apps'],['orders','Orders','Order history'],['owner','Owner','Owner dashboard'],['guard','Guardian','Fraud & leakage guard'],['ai','Assistant','Sufra AI'],['menu','Menu AI','Photo-to-menu'],['stock','Stock','Inventory'],['onboard','Sign up','Register a restaurant'],['admin','Admin','DevX super admin']];
 let cv='pos';
-const SUITE={pos:{label:'POS',sub:'Counter & owner',icon:'pos',groups:[['Sell',['pos','orders','deliv']],['Manage',['owner','menu','stock']],['Protect',['guard','ai']],['Setup',['onboard','admin']]]},
+const SUITE={pos:{label:'POS',sub:'Counter & owner',icon:'pos',groups:[['Sell',['pos','orders','deliv']],['Manage',['owner','menu','stock']],['Protect',['guard','ai']],['Setup',['team','onboard','admin']]]},
  waiter:{label:'Waiter',sub:'Table ordering',icon:'tables',groups:[['Service',['tables','pos','orders']]]},
  kitchen:{label:'Kitchen',sub:'Display & insights',icon:'kds',groups:[['Kitchen',['kds','kins']]]}};
 let app='pos',GROUPS=SUITE.pos.groups,themeBefore=null;
 function setApp(a){if(a===app)return;app=a;GROUPS=SUITE[a].groups;const r=document.documentElement;if(a==='kitchen'){themeBefore=r.dataset.theme||'light';r.dataset.theme='dark'}else if(themeBefore){r.dataset.theme=themeBefore;themeBefore=null}document.body.dataset.app=a}
 const GL={Service:'الخدمة',Owner:'المالك',Setup:'الإعداد',Sell:'البيع',Manage:'الإدارة',Protect:'الحماية',Kitchen:'المطبخ'};
-const DUO={"pos": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>", "orders": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>", "deliv": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/>", "owner": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "menu": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z\"/>", "stock": "<path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/>", "guard": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z\"/><path d=\"m9 12 2 2 4-4\"/>", "ai": "<path d=\"M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0Z\"/>", "onboard": "<path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20\"/>", "admin": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4\"/>", "tables": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "kds": "<path d=\"M17 21a1 1 0 0 0 1-1v-5.35c0-.46.32-.84.73-1.04a4 4 0 0 0-2.14-7.59 5 5 0 0 0-9.18 0 4 4 0 0 0-2.14 7.59c.41.2.73.58.73 1.04V20a1 1 0 0 0 1 1Z\"/><path d=\"M6 17h12\"/>", "kins": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>"};
+const DUO={"team":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>","pos": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>", "orders": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M8 8h8M8 12h8M8 16h5\"/>", "deliv": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/>", "owner": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9M13 17V5M8 17v-3\"/>", "menu": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z\"/>", "stock": "<path d=\"m7.5 4.27 9 5.15\"/><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5M12 22V12\"/>", "guard": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z\"/><path d=\"m9 12 2 2 4-4\"/>", "ai": "<path d=\"M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.13 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0Z\"/>", "onboard": "<path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4M2 7h20\"/>", "admin": "<path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z\"/><path d=\"M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4\"/>", "tables": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "kds": "<path d=\"M17 21a1 1 0 0 0 1-1v-5.35c0-.46.32-.84.73-1.04a4 4 0 0 0-2.14-7.59 5 5 0 0 0-9.18 0 4 4 0 0 0-2.14 7.59c.41.2.73.58.73 1.04V20a1 1 0 0 0 1 1Z\"/><path d=\"M6 17h12\"/>", "kins": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>"};
 const SVG=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${DUO[k]||ic[k]}</svg>`;
 const badge=k=>{try{if(k==='kds')return KDS.length;if(k==='guard')return CASES.filter(c=>!c.done).length;if(k==='deliv')return DQ.length}catch(e){}return 0};
 const rail=()=>{const lab=k=>{const n=NAV.find(x=>x[0]===k);return lang==='ar'?AR[k]:n[1]};
@@ -444,10 +450,10 @@ const rail=()=>{const lab=k=>{const n=NAV.find(x=>x[0]===k);return lang==='ar'?A
  <div class="sb-apps" role="tablist" aria-label="Apps">${Object.entries(SUITE).map(([k,o])=>`<button data-app="${k}" role="tab" aria-selected="${k===app}" title="${o.label} · ${o.sub}"><span class="sb-ai">${SVG(o.icon)}</span><span class="sb-lbl">${o.label}</span></button>`).join('')}</div>
  <button class="sb-search" data-pal><span class="ix" data-i="search"></span><span class="sb-lbl">Search</span><kbd>Ctrl K</kbd></button>
  <div class="sb-nav">${GROUPS.map(([g,ks])=>`<div class="sb-g"><div class="sb-gl">${lang==='ar'?GL[g]:g}</div>${ks.map(k=>{const n=badge(k);return`<button data-v="${k}" aria-current="${k===cv}" title="${esc(lab(k))}"><span class="sb-i">${SVG(k)}</span><span class="sb-lbl">${esc(lab(k))}</span>${n?`<em>${n}</em>`:''}</button>`}).join('')}</div>`).join('')}</div>
- <div class="sb-foot"><div class="sb-me"><span class="av" style="background:${who[2]}">${who[0][0]}</span><div class="sb-lbl"><b>${esc(who[0])}</b><small>${esc(who[1])} · Till 1</small></div></div><button data-v="logout" class="sb-lock" title="Lock till"><span class="sb-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="sb-lbl">Lock till</span></button></div>`;
+ <div class="sb-foot"><div class="sb-me"><span class="av">${avHtml(who)}</span><div class="sb-lbl"><b>${esc(who[0])}</b><small>${esc(who[1])} · Till 1</small></div></div><button data-v="logout" class="sb-lock" title="Lock till"><span class="sb-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="sb-lbl">Lock till</span></button></div>`;
  placeInd();window.dispatchEvent(new Event('sufra:nav'))};
 let indTop=null;function placeInd(){const nav=document.querySelector('.sb-nav'),a=nav&&nav.querySelector('button[aria-current=true]');if(!nav||!a)return;const d=document.createElement('span');d.className='sb-ind';nav.prepend(d);const t=a.offsetTop,h=a.offsetHeight;d.style.height=h+'px';d.style.transform=`translateY(${indTop??t}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translateY(${t}px)`;d.classList.add('on')}));indTop=t}
-function go(v){if(v==='logout'){$('app').hidden=true;$('login').hidden=false;pin='';dots();return}if(!GROUPS.some(g=>g[1].includes(v))){const a=Object.keys(SUITE).find(k=>SUITE[k].groups.some(g=>g[1].includes(v)));if(a)setApp(a)}cv=v;NAV.forEach(([k])=>$('v-'+k).hidden=k!==v);const n=NAV.find(x=>x[0]===v);$('vt').textContent=lang==='ar'?AR[v]:n[2];const g=GROUPS.find(x=>x[1].includes(v));if(g)$('vg').textContent=lang==='ar'?GL[g[0]]:g[0];rail();if(v==='owner')drawChart();if(v==='kins')renderKins()}
+function go(v){if(v==='logout'){$('app').hidden=true;$('login').hidden=false;pin='';dots();return}if(!GROUPS.some(g=>g[1].includes(v))){const a=Object.keys(SUITE).find(k=>SUITE[k].groups.some(g=>g[1].includes(v)));if(a)setApp(a)}cv=v;NAV.forEach(([k])=>$('v-'+k).hidden=k!==v);const n=NAV.find(x=>x[0]===v);$('vt').textContent=lang==='ar'?AR[v]:n[2];const g=GROUPS.find(x=>x[1].includes(v));if(g)$('vg').textContent=lang==='ar'?GL[g[0]]:g[0];rail();if(v==='owner')drawChart();if(v==='kins')renderKins();if(v==='team')renderTeam()}
 $('rail').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)};
 /* ---- realistic dish photography (TheMealDB / TheCocktailDB, free to use) ---- */
 const IMG_M='https://www.themealdb.com/images/media/meals/',IMG_D='https://www.thecocktaildb.com/images/media/drink/';
@@ -468,7 +474,7 @@ const photo=n=>PHOTO[n]?optImg(PHOTO[n],384):null;
 /* if the optimiser is unavailable, fall back to the original photo */
 Object.values(PHOTO).forEach(u=>{ORIG[u.split('/').pop()]=u});
 /* if a stored photo is missing, fall back to the original source */
-document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&i.src.includes('/_next/image')&&!i.dataset.f){i.dataset.f=1;const b=decodeURIComponent(i.src.split('url=')[1].split('&')[0]).split('/').pop();i.src=ORIG[b]||i.src}},true);
+document.addEventListener('error',e=>{const i=e.target;if(i&&i.tagName==='IMG'&&i.src.includes('/_next/image')&&!i.dataset.f){i.dataset.f=1;const b=decodeURIComponent(i.src.split('url=')[1].split('&')[0]).split('/').pop();i.src=ORIG[b]||STAFF_ORIG[b]||i.src}},true);
 
 /* ---- menu data ---- */
 const MENU=[
@@ -760,6 +766,36 @@ ic.kins='<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>';
 /* login: welcome line + "Tonight" ticker */
 (()=>{spHi();const T=[['42','reservations, peak at 8 pm'],['Lamb Mandi','is tonight\'s special'],['11 min','average kitchen time today'],['Table 7','booked for a birthday at 8:30'],['6','team members on shift']];let n=0;
  const show=()=>{const [a,b]=T[n++%T.length],el=$('tnT');if(!el)return;el.classList.remove('in');void el.offsetWidth;el.innerHTML=`<b>${a}</b> ${b}`;el.classList.add('in')};show();setInterval(show,3200)})();
+
+/* team & access */
+const ROLES=['Owner','Manager','Cashier','Waiter','Chef'],ACC=[['pos','POS'],['waiter','Waiter'],['kitchen','Kitchen'],['owner','Owner tools']];
+let showPin=-1;
+function renderStaffPicker(){$('staff').innerHTML=STAFF.map((s,i)=>`<button class="sp" data-i="${i}" aria-pressed="${s===who}" aria-label="${esc(s[0])}, ${esc(s[1])}"><span class="sp-av"><span class="av">${avHtml(s)}</span><i class="sp-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i></span><b>${esc(s[0])}</b><small>${esc(s[1])}</small></button>`).join('')}
+function renderTeam(){
+ $('teamBody').innerHTML=`<div class="tm-head"><div><h3>Team &amp; access</h3><p class="mu sm">${STAFF.length} people · photos, PINs and app access for Al Bait Grill. Changes apply to the sign-in screen right away.</p></div><button class="btn co" id="tmAdd">${isvg('spark')}Add team member</button></div>
+ <div class="tm-grid">${STAFF.map((st,i)=>`<article class="card tm" data-i="${i}">
+  <div class="tm-top"><label class="tm-ph" title="Upload photo"><span class="tm-img">${avHtml(st)}</span><span class="tm-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span><input type="file" accept="image/*" data-f="photo" hidden></label>
+   <div class="tm-id"><input class="tm-name" value="${esc(st[0])}" data-f="name" aria-label="Name"><select data-f="role" aria-label="Role">${ROLES.map(r=>`<option${r===st[1]?' selected':''}>${r}</option>`).join('')}</select></div>
+   ${st===who?'<span class="tm-you">Signed in</span>':''}</div>
+  <div class="tm-f"><span>Login email</span><input type="email" value="${esc(st[5]||'')}" data-f="email" aria-label="Login email"></div>
+  <div class="tm-f"><span>PIN</span><div class="tm-pin"><input value="${esc(st[4]||'1234')}" data-f="pin" inputmode="numeric" maxlength="4" type="${showPin===i?'text':'password'}" aria-label="PIN"><button class="tm-eye" data-act="eye" title="${showPin===i?'Hide':'Show'} PIN">${showPin===i?'Hide':'Show'}</button></div></div>
+  <div class="tm-f"><span>App access</span><div class="tm-acc">${ACC.map(([k,l])=>`<button data-act="acc" data-k="${k}" aria-pressed="${(st[6]||[]).includes(k)}">${l}</button>`).join('')}</div></div>
+  <div class="tm-foot"><span class="mu sm">Face ID ${i%3===2?'not enrolled':'enrolled'}</span>${st===who||STAFF.length<2?'':'<button class="tm-rm" data-act="rm">Remove</button>'}</div>
+ </article>`).join('')}</div>`}
+const teamChanged=()=>{saveTeam();renderStaffPicker();spHi&&spHi()};
+document.addEventListener('change',e=>{const c=e.target.closest('#teamBody .tm');if(!c)return;const st=STAFF[+c.dataset.i],f=e.target.dataset.f;
+ if(f==='photo'){const file=e.target.files[0];if(!file)return;if(file.size>4e6){toast('Pick a photo under 4 MB');return}
+  const img=new Image(),r=new FileReader();r.onload=()=>{img.onload=()=>{const cv=document.createElement('canvas'),z=256,m=Math.min(img.width,img.height);cv.width=cv.height=z;cv.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);st[3]=cv.toDataURL('image/jpeg',.85);teamChanged();renderTeam();if(st===who){$('meAv').innerHTML=avHtml(who);rail()}toast(st[0]+"'s photo updated")};img.src=r.result};r.readAsDataURL(file);return}
+ if(f==='name'&&e.target.value.trim()){st[0]=e.target.value.trim()}
+ if(f==='role')st[1]=e.target.value;
+ if(f==='email')st[5]=e.target.value.trim();
+ if(f==='pin'){const v=e.target.value.replace(/\D/g,'');if(v.length!==4){toast('PIN must be 4 digits');e.target.value=st[4];return}st[4]=v;toast('PIN updated for '+st[0])}
+ teamChanged()});
+document.addEventListener('click',e=>{if(e.target.closest('#tmAdd')){STAFF.push(['New member','Waiter','#9A161F','','0000','',['waiter']]);teamChanged();renderTeam();toast('Added. Set a name, photo and PIN.');return}
+ const b=e.target.closest('#teamBody [data-act]');if(!b)return;const c=b.closest('.tm'),i=+c.dataset.i,st=STAFF[i];
+ if(b.dataset.act==='eye'){showPin=showPin===i?-1:i;renderTeam()}
+ if(b.dataset.act==='acc'){const a=st[6]||(st[6]=[]),k=b.dataset.k,j=a.indexOf(k);j<0?a.push(k):a.splice(j,1);b.setAttribute('aria-pressed',j<0);saveTeam()}
+ if(b.dataset.act==='rm'){STAFF.splice(i,1);teamChanged();renderTeam();toast(st[0]+' removed')}});
 /* kitchen insights */
 let kRange='today';
 function renderKins(){const m={today:1,week:6.4,month:27}[kRange];const top=[['Mixed Grill',124],['Chicken Machboos',102],['Chicken Shawarma',96],['Lamb Mandi',81],['Kunafa',74],['Hummus',66]];
@@ -1327,5 +1363,35 @@ input,textarea,.bar input,.sr input,select{box-shadow:var(--neo-in)!important;bo
 .staff .sp,.staff .sp:hover,.staff .sp[aria-pressed=true]{background:transparent!important;box-shadow:none!important;border:0!important}
 .staff .sp:hover .av{box-shadow:var(--neo)}
 .sp-hi em{font-style:normal}
+
+/* ===== v10: staff photos + Team & access ===== */
+.av img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.sp .av{overflow:hidden}.sp .av img{filter:saturate(.92)}
+.staff .sp[aria-pressed=true] .av{background:var(--p3)!important}
+.me .av,.sb-me .av{overflow:hidden}
+#teamBody{display:grid;gap:18px}
+.tm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.tm-head h3{font-size:20px}
+.tm-head .btn{display:inline-flex;align-items:center;gap:8px}.tm-head .btn svg{width:16px;height:16px}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.tm{padding:18px;display:grid;gap:14px}
+.tm-top{display:flex;gap:14px;align-items:center;position:relative}
+.tm-ph{position:relative;width:64px;height:64px;flex:none;cursor:pointer}
+.tm-img{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--p3);font-size:22px;font-weight:600;box-shadow:var(--neo-s)}
+.tm-img img{width:100%;height:100%;object-fit:cover}
+.tm-up{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--co);color:#F4EFEA;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg);transition:transform .2s}
+.tm-up svg{width:14px;height:14px}.tm-ph:hover .tm-up{transform:scale(1.12)}
+.tm-id{display:grid;gap:6px;flex:1;min-width:0}
+.tm-name{font-size:16px!important;font-weight:600;padding:6px 10px!important;border-radius:10px!important;min-height:0!important}
+.tm-id select{padding:5px 10px!important;border-radius:10px!important;min-height:0!important;font-size:13px!important;width:auto;justify-self:start}
+.tm-you{position:absolute;top:0;right:0;font-size:11px;font-weight:600;color:var(--co);background:var(--co2);padding:3px 9px;border-radius:99px}
+.tm-f{display:grid;gap:6px}.tm-f>span{font-size:12px;color:var(--mu);font-weight:500}
+.tm-f input{padding:9px 12px!important;border-radius:12px!important;min-height:0!important;font-size:14px!important;width:100%}
+.tm-pin{display:flex;gap:8px}.tm-pin input{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.tm-eye{padding:0 14px;border-radius:12px;font-size:12.5px;font-weight:600;color:var(--mu);background:var(--bg);box-shadow:var(--neo-s)}
+.tm-acc{display:flex;flex-wrap:wrap;gap:6px}
+.tm-acc button{padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--mu);background:var(--bg);box-shadow:var(--neo-s);transition:background .2s,color .2s}
+.tm-acc button[aria-pressed=true]{background:var(--co);color:#F4EFEA;box-shadow:0 4px 10px #9A161F33}
+.tm-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ln);padding-top:12px}
+.tm-rm{font-size:12.5px;font-weight:600;color:var(--co)}
 </style>
 </body></html>

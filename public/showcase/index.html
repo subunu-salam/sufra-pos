@@ -56,7 +56,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
  <div class="lg-art">
   <div class="logo"><i class="lgm"><svg viewBox="0 0 36 36" width="100%" height="100%" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#EF6A45"/><path d="M8 18h20a10 10 0 0 1-20 0Z" fill="#fff"/><path d="M12 18c1-3 3-4 6-4s5 1 6 4" fill="none" stroke="#FBD677" stroke-width="2.2" stroke-linecap="round"/><path d="M21 7.5 25.5 15M24.5 7 27.5 13" stroke="#2B2739" stroke-width="1.8" stroke-linecap="round"/></svg></i>Sufra <span style="font-weight:500;opacity:.6">by DevX</span></div>
   <div><h1>The restaurant that runs itself.</h1><p style="margin-top:14px">Touch POS, kitchen display and an AI assistant that watches your restaurant and calls you when it matters. Built for the GCC and India.</p></div>
-  <div class="term" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="stack3d" aria-hidden="true"><figure class="d0"><img src="https://www.themealdb.com/images/media/meals/utqnjv1763598650.jpg/medium" alt=""><figcaption>Kabsa</figcaption></figure><figure class="d1"><img src="https://www.themealdb.com/images/media/meals/04axct1763793018.jpg/medium" alt=""><figcaption>Mixed grill</figcaption></figure><figure class="d2"><img src="https://www.themealdb.com/images/media/meals/76nffj1763593933.jpg/medium" alt=""><figcaption>Kunafa</figcaption></figure><figure class="d3"><img src="https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg/medium" alt=""><figcaption>Hummus</figcaption></figure><figure class="d4"><img src="https://www.themealdb.com/images/media/meals/hcg6l91763596970.jpg/medium" alt=""><figcaption>Shawarma</figcaption></figure></div>
  </div>
  <div class="lg-pin">
   <div style="text-align:center"><h2 data-t="whoS">Who’s on shift?</h2><p class="mu sm" id="lgOutlet">Al Bait Grill · Jumeirah, Dubai</p></div>
@@ -436,6 +436,18 @@ const rail=()=>{const lab=k=>{const n=NAV.find(x=>x[0]===k);return lang==='ar'?A
  window.dispatchEvent(new Event('sufra:nav'))};
 function go(v){if(v==='logout'){$('app').hidden=true;$('login').hidden=false;pin='';dots();return}cv=v;NAV.forEach(([k])=>$('v-'+k).hidden=k!==v);const n=NAV.find(x=>x[0]===v);$('vt').textContent=lang==='ar'?AR[v]:n[2];const g=GROUPS.find(x=>x[1].includes(v));if(g)$('vg').textContent=lang==='ar'?GL[g[0]]:g[0];rail();if(v==='owner')drawChart()}
 $('rail').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)};
+/* ---- realistic dish photography (TheMealDB / TheCocktailDB, free to use) ---- */
+const IMG_M='https://www.themealdb.com/images/media/meals/',IMG_D='https://www.thecocktaildb.com/images/media/drink/';
+const PHOTO={'Mixed Grill':IMG_M+'04axct1763793018.jpg','Shish Tawook':IMG_M+'3um6il1763794322.jpg','Lamb Kofta':IMG_M+'lgmnff1763789847.jpg','Grilled Hammour':IMG_M+'lpd4wy1614347943.jpg','Lamb Chops':IMG_M+'8xuvhj1763794991.jpg','Chicken Wings':IMG_M+'4hzyvq1763792564.jpg','Beef Tikka':IMG_M+'ampz9v1763787134.jpg','Grilled Prawns':IMG_M+'jg4r991779916649.jpg','Half Chicken':IMG_M+'ro8mzj1763800655.jpg',
+'Chicken Machboos':IMG_M+'utqnjv1763598650.jpg','Lamb Mandi':IMG_M+'cr2kyr1763793839.jpg','Chicken Biryani':IMG_M+'qxytrx1511304021.jpg','Shrimp Sayadieh':IMG_M+'u2lhqb1763331899.jpg','Chicken Mandi':IMG_M+'utqnjv1763598650.jpg','Lamb Kabsa':IMG_M+'0p7l6b1763813981.jpg','Vegetable Biryani':IMG_M+'xw1ruy1763786501.jpg','Fish Machboos':IMG_M+'e2kcut1782591669.jpg',
+'Chicken Shawarma':IMG_M+'hcg6l91763596970.jpg','Beef Shawarma':IMG_M+'swo87v1763595282.jpg','Shawarma Plate':IMG_M+'kcv6hj1598733479.jpg','Arabic Shawarma Meal':IMG_M+'i8l2fu1763742525.jpg','Falafel Wrap':IMG_M+'jyylmo1763790808.jpg','Halloumi Wrap':IMG_M+'iydbwy1763816111.jpg',
+'Hummus':IMG_M+'gpon5u1763801180.jpg','Mutabbal':IMG_M+'8c8m4q1763791156.jpg','Fattoush':IMG_M+'02s6gc1763799560.jpg','Falafel (6)':IMG_M+'u5e9qq1763795441.jpg','Cheese Sambousek':IMG_M+'i5o2b61763739053.jpg','Tabbouleh':IMG_M+'urtwux1486983078.jpg','Kibbeh (4)':IMG_M+'72fgzj1764109947.jpg','Lentil Soup':IMG_M+'58oia61564916529.jpg','Muhammara':IMG_M+'pb6mj11763788331.jpg','Vine Leaves':IMG_M+'16zbeu1763789342.jpg',
+'Shakshuka':IMG_M+'g373701551450225.jpg','Foul Medames':IMG_M+'lvn2d51598732465.jpg','Zaatar Manakish':IMG_M+'8825lo1763815264.jpg','Cheese Manakish':IMG_M+'9f4z6v1598734293.jpg','Balaleet':IMG_M+'4er7mj1598733193.jpg','Arabic Breakfast for 2':IMG_M+'wpkfin1763597958.jpg',
+'Karak Chai':IMG_D+'uyrpww1441246384.jpg','Lemon Mint':IMG_D+'5jdp5r1487603680.jpg','Laban':IMG_D+'trttrv1441254466.jpg','Arabic Coffee':IMG_D+'rqpypv1441245650.jpg','Water':IMG_D+'5jdp5r1487603680.jpg','Fresh Orange':IMG_D+'ytsxxw1441167732.jpg','Avocado Shake':IMG_D+'54z5h71487603583.jpg','Spanish Latte':IMG_D+'ytprxy1454513855.jpg','Mango Lassi':IMG_D+'1bw6sd1487603816.jpg','Soft Drink':IMG_D+'yrtxxp1472719367.jpg',
+'Kunafa':IMG_M+'76nffj1763593933.jpg','Umm Ali':IMG_M+'jp09191782856005.jpg','Luqaimat':IMG_M+'x6jqog1764359857.jpg','Pistachio Kunafa':IMG_M+'yh3sg71763741307.jpg','Date Pudding':IMG_M+'towo9c1763814590.jpg','Saffron Ice Cream':IMG_M+'y2irzl1585563479.jpg',
+'Iftar Box for 2':IMG_M+'35kejr1763599712.jpg','Dates & Laban':IMG_M+'u4scbo1764446514.jpg','Harees':IMG_M+'rlwcc51598734603.jpg','Vimto Jug':IMG_D+'spvvxp1468924425.jpg'};
+const photo=n=>PHOTO[n]?(PHOTO[n].startsWith(IMG_M)?PHOTO[n]+'/medium':PHOTO[n]):null;
+
 /* ---- menu data ---- */
 const MENU=[
 ['Grills','🔥',[['Mixed Grill','مشاوي مشكلة',68,'🍢','#fde8dc',78],['Shish Tawook','شيش طاووق',42,'🍗','#fdecd6'],['Lamb Kofta','كفتة لحم',48,'🥩','#fbe1dc'],['Grilled Hammour','هامور مشوي',85,'🐟','#dff0f7'],['Lamb Chops','ريش غنم',92,'🍖','#fbe4d8'],['Chicken Wings','أجنحة دجاج',34,'🍗','#fdeed6',39],['Beef Tikka','تكة لحم',56,'🥩','#fbe1dc'],['Grilled Prawns','روبيان مشوي',88,'🍤','#fde3dd'],['Half Chicken','نصف دجاج',38,'🍗','#fdecd6']]],
@@ -454,13 +466,13 @@ function renderPOS(){
  const q=$('q').value.toLowerCase();
  const CATS=[...new Set(ITEMS.map(i=>i.cat))];if(!CATS.includes(cat))cat=CATS[0];$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===cat&&!q}">${(MENU.find(m=>m[0]===c)||[0,'🍽️'])[1]} ${c}<b>${ITEMS.filter(i=>i.cat===c).length}</b></button>`).join('');
  $('cnt').textContent=ITEMS.length+' dishes';
- $('promos').innerHTML=`<div class="promo" style="background:linear-gradient(120deg,#f3a21d,#f7c35a)"><div><span class="pill" style="background:#fff3;color:#fff">New</span><h3>Family Mandi Feast</h3><p>Lamb mandi, 3 starters and drinks for 4. Today only.</p><b>${fm(189)} ›</b></div><span class="big">🍲</span></div><div class="promo" style="background:linear-gradient(120deg,#0f9e74,#2cc59a)"><div><span class="pill" style="background:#fff3;color:#fff">Flash offer</span><h3>Karak + Luqaimat</h3><p>AI combo: bought together 1 in 5 times.</p><b>${fm(22)} ›</b></div><span class="big">🍵</span></div><div class="promo" style="background:linear-gradient(120deg,#5b2412,#8a4325)"><div><span class="pill" style="background:#fff3;color:#fff">Loyalty</span><h3>Double points</h3><p>Every bill over ${fm(150)} earns 2× Sufra points.</p><b>Scan phone ›</b></div><span class="big">⭐</span></div>`;
+ $('promos').innerHTML=`<div class="promo pr-a"><div><span class="pill">New</span><h3>Family Mandi Feast</h3><p>Lamb mandi, 3 starters and drinks for 4. Today only.</p><b>${fm(189)}<span class="ix" data-i="chevr"></span></b></div><img src="${photo('Lamb Mandi')}" alt="Lamb mandi"></div><div class="promo pr-b"><div><span class="pill">Flash offer</span><h3>Karak + Luqaimat</h3><p>AI combo: bought together 1 in 5 times.</p><b>${fm(22)}<span class="ix" data-i="chevr"></span></b></div><img src="${photo('Luqaimat')}" alt="Luqaimat"></div><div class="promo pr-c"><div><span class="pill">Loyalty</span><h3>Double points</h3><p>Every bill over ${fm(150)} earns 2× Sufra points.</p><b>Scan phone<span class="ix" data-i="chevr"></span></b></div><img src="${photo('Kunafa')}" alt="Kunafa"></div>`;
  const list=q?ITEMS.filter(i=>(i.n+i.ar).toLowerCase().includes(q)):ITEMS.filter(i=>i.cat===cat);
- $('grid').innerHTML=list.map(i=>{const inC=lines.filter(l=>l.n===i.n).reduce((s,l)=>s+l.q,0);return`<button class="item ${i.out?'out':''}" data-n="${esc(i.n)}"><div class="thumb" style="background:${i.bg}"><span class="plate">${i.e}</span>${i.out?'<em class="pill p-co">Sold out</em>':''}<span class="hrt">${FAV.has(i.n)?'♥':'♡'}</span></div>${inC?`<span class="q">${inC}</span>`:''}<div class="in"><b>${i.n}</b><span class="ar">${i.ar}</span><span class="pr num">${fm(i.p)}${i.w?`<span class="was">${fm(i.w)}</span><span class="dsc">Deal</span>`:''}</span></div></button>`}).join('')||'<p class="empty">No dishes match.</p>';
+ $('grid').innerHTML=list.map(i=>{const inC=lines.filter(l=>l.n===i.n).reduce((s,l)=>s+l.q,0);return`<button class="item ${i.out?'out':''}" data-n="${esc(i.n)}"><div class="thumb${photo(i.n)?' ph':''}" style="background:${i.bg}">${photo(i.n)?`<img src="${photo(i.n)}" alt="" loading="lazy" decoding="async">`:`<span class="plate">${i.e}</span>`}${i.out?'<em class="pill p-co">Sold out</em>':''}<span class="hrt">${FAV.has(i.n)?'♥':'♡'}</span></div>${inC?`<span class="q">${inC}</span>`:''}<div class="in"><b>${i.n}</b><span class="ar">${i.ar}</span><span class="pr num">${fm(i.p)}${i.w?`<span class="was">${fm(i.w)}</span><span class="dsc">Deal</span>`:''}</span></div></button>`}).join('')||'<p class="empty">No dishes match.</p>';
  $('mode').innerHTML=['Dine-in','Takeaway','Delivery'].map(m=>`<button data-m="${m}" aria-pressed="${m===mode}">${m}</button>`).join('');
  $('tblPick').textContent=mode==='Dine-in'?table+' · 4 guests':mode==='Delivery'?'Talabat · #TB-8812':'Walk-in';
  $('ono').textContent='#'+ono;
- $('lines').innerHTML=lines.length?lines.map((l,i)=>`<div class="ln" style="grid-template-columns:auto 1fr auto"><span class="lt">${emo(l.n)}</span><div><b>${esc(l.n)}</b>${l.mods.map(m=>`<small>${esc(m)}</small>`).join('')}<div class="qb" style="display:flex;width:max-content;margin-top:6px"><button data-d="${i}" aria-label="Less">−</button><b class="num" style="min-width:18px;text-align:center">${l.q}</b><button data-u="${i}" aria-label="More">+</button></div></div><b class="num">${fm((l.p+(l.e||0))*l.q)}</b></div>`).join(''):'<div class="empty">Tap a dish or use the mic to start an order</div>';
+ $('lines').innerHTML=lines.length?lines.map((l,i)=>`<div class="ln" style="grid-template-columns:auto 1fr auto"><span class="lt">${photo(l.n)?`<img src="${photo(l.n)}" alt="" loading="lazy">`:emo(l.n)}</span><div><b>${esc(l.n)}</b>${l.mods.map(m=>`<small>${esc(m)}</small>`).join('')}<div class="qb" style="display:flex;width:max-content;margin-top:6px"><button data-d="${i}" aria-label="Less">−</button><b class="num" style="min-width:18px;text-align:center">${l.q}</b><button data-u="${i}" aria-label="More">+</button></div></div><b class="num">${fm((l.p+(l.e||0))*l.q)}</b></div>`).join(''):'<div class="empty">Tap a dish or use the mic to start an order</div>';
  const has=n=>lines.some(l=>l.n===n);
  $('aiUp').innerHTML=has('Mixed Grill')&&!has('Fattoush')&&lines.length?`<div class="ai-up">✦ <span><b>AI suggests Fattoush</b>, ordered with Mixed Grill 64% of the time</span><button id="upAdd">Add</button></div>`:'';
  const s=subtotal(),d=s*disc/100,[tn,tr]=CUR[cur].tx,svc=mode==='Dine-in'?(s-d)*.1:0,tx=(s-d+svc)*tr/100;
@@ -742,6 +754,11 @@ mb.onclick=e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)};
 addEventListener('sufra:nav',()=>{mbDraw();fillIx(document)});
 mbDraw();
 
+/* gentle 3D tilt */
+const art=document.querySelector('.lg-art'),stk=document.querySelector('.stack3d');
+if(art&&stk&&matchMedia('(prefers-reduced-motion:no-preference)').matches){art.addEventListener('mousemove',e=>{const r=art.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;stk.style.transform=`rotateX(${14-y*10}deg) rotateY(${-18+x*14}deg)`});art.addEventListener('mouseleave',()=>stk.style.transform='')}
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){document.addEventListener('mousemove',e=>{const c=e.target.closest&&e.target.closest('.item');document.querySelectorAll('.item.tilt').forEach(x=>{if(x!==c){x.classList.remove('tilt');x.style.transform=''}});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add('tilt');c.style.transform=`perspective(700px) rotateX(${-y*6}deg) rotateY(${x*6}deg) translateY(-4px)`})}
+
 rail();renderPOS();renderTables();renderKDS();renderOwner();renderStock();renderAdmin();wiz();dots();fillIx(document);sweep(document.body);renderDeliv();renderGuard();renderDev();renderOrders();renderMenuMgr();
 }
 </script>
@@ -853,5 +870,64 @@ kbd{font:600 11px/1 'Poppins',sans-serif;padding:4px 6px;border-radius:7px;backg
  .mbar button[aria-current=true]{color:var(--co)}.mbar button[aria-current=true] span{background:var(--co2)}
  .pal{padding-top:8vh}
 }
+
+/* ---- v3: photography, laptop-height layout, motion ---- */
+html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+*{scrollbar-width:thin;scrollbar-color:#e6d6c9 transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#e6d6c9;border-radius:99px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+.cats,.promos,.zones{scrollbar-width:none}.cats::-webkit-scrollbar,.promos::-webkit-scrollbar,.zones::-webkit-scrollbar{display:none}
+/* POS scrolls as one page; ticket stays pinned */
+.pos{height:auto;min-height:100%;align-items:start}
+.pos-l{min-height:0;overflow:visible}
+.grid{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:16px;padding-bottom:8px}
+.tk{position:sticky;top:0;height:calc(100vh - 72px - 48px);max-height:860px}
+.promos{grid-auto-columns:minmax(320px,1fr);flex:none}
+.cats{flex:none;padding:4px 2px 8px}
+.bar,.sec{flex:none}
+/* photo dish cards */
+.thumb.ph{height:150px;margin:8px 8px 0;border-radius:16px;overflow:hidden;background:#efe4da!important}
+.thumb.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.item:hover .thumb.ph img{transform:scale(1.07)}
+.thumb.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#2b273933)}
+.thumb .hrt{z-index:2;background:#fffffff0;backdrop-filter:blur(6px)}
+.thumb em{z-index:2}
+.item .in{padding:12px 14px 14px}
+.item b{font-size:15px;font-weight:600;line-height:1.3}
+.item .pr{font-size:15px}
+.item.out .thumb img{filter:grayscale(.85)}
+.lt{overflow:hidden;width:52px;height:52px;border-radius:14px}.lt img{width:100%;height:100%;object-fit:cover}
+/* offers */
+.promo{position:relative;overflow:hidden;min-height:150px;padding:22px 24px;border-radius:24px;color:#fff;background:#2B2739}
+.promo>div{position:relative;z-index:1;max-width:60%}
+.promo .pill{background:#ffffff26!important;color:#fff!important;backdrop-filter:blur(6px)}
+.promo h3{margin-top:10px;font-size:21px;line-height:1.15}.promo p{opacity:.85}
+.promo b{display:inline-flex;align-items:center;gap:4px;font-size:15px}.promo b .ix{width:16px;height:16px}
+.promo img{position:absolute;right:-28px;top:50%;width:170px;height:170px;object-fit:cover;border-radius:50%;transform:translateY(-50%) rotate(-8deg);box-shadow:0 18px 40px #0005,0 0 0 8px #ffffff1f;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.promo:hover img{transform:translateY(-50%) rotate(4deg) scale(1.05)}
+.pr-a{background:linear-gradient(135deg,#EF6A45,#F2914F)}.pr-b{background:linear-gradient(135deg,#2B2739,#463F5E)}.pr-c{background:linear-gradient(135deg,#C2853A,#E2A84F)}
+/* screen transitions with depth */
+.main{perspective:1400px}
+.view:not([hidden])>*{animation:v3in .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes v3in{from{opacity:0;transform:translate3d(0,14px,-40px) rotateX(4deg)}to{opacity:1;transform:none}}
+.item{transform-style:preserve-3d;will-change:transform}
+/* login: floating 3D photo stack */
+.lg-art{perspective:1200px}
+.stack3d{position:relative;height:300px;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-18deg);transition:transform .3s ease-out}
+.stack3d figure{position:absolute;margin:0;width:170px;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 30px 60px #0007;animation:fl 7s ease-in-out infinite}
+.stack3d img{width:100%;height:150px;object-fit:cover;display:block}
+.stack3d figcaption{padding:9px 12px;font-size:13px;font-weight:600;color:#2B2739}
+.stack3d .d0{left:0;top:40px;transform:translateZ(40px)}
+.stack3d .d1{left:150px;top:0;transform:translateZ(110px);animation-delay:-1.4s}
+.stack3d .d2{left:300px;top:60px;transform:translateZ(20px);animation-delay:-2.8s}
+.stack3d .d3{left:80px;top:190px;transform:translateZ(80px);width:140px;animation-delay:-4.2s}.stack3d .d3 img{height:110px}
+.stack3d .d4{left:250px;top:200px;transform:translateZ(60px);width:150px;animation-delay:-5.6s}.stack3d .d4 img{height:110px}
+@keyframes fl{50%{translate:0 -12px}}
+.lg-art::after{content:"";position:absolute;width:520px;height:520px;right:-160px;bottom:-200px;border-radius:50%;border:1px solid #ffffff14;box-shadow:inset 0 0 0 60px #ffffff06,inset 0 0 0 120px #ffffff05;animation:spin 40s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-height:820px){.stack3d .d3,.stack3d .d4{display:none}.stack3d{height:230px;margin-top:-20px;scale:.82;transform-origin:left top}.lg-pin{gap:14px;overflow:auto;justify-content:flex-start;padding-top:28px}.pad button{height:56px}.lg-art{padding:36px 40px}}
+@media(max-height:760px){.promo{min-height:124px;padding:16px 20px}.promo img{width:136px;height:136px}.thumb.ph{height:124px}.tk{height:calc(100vh - 72px - 40px)}.view{padding:20px}}
+@media(max-width:1050px){.tk{position:static;height:auto;max-height:none;min-height:520px}}
+@media(max-width:700px){.thumb.ph{height:120px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.promos{grid-auto-columns:86%}}
+@media (prefers-reduced-motion:reduce){.stack3d figure,.lg-art::after{animation:none}}
 </style>
 </body></html>

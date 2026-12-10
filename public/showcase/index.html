@@ -464,7 +464,7 @@ let lines=[{n:'Mixed Grill',p:68,q:1,mods:['Large +12','Extra garlic'],e:12},{n:
 const subtotal=()=>lines.reduce((s,l)=>s+(l.p+(l.e||0))*l.q,0);
 function renderPOS(){
  const q=$('q').value.toLowerCase();
- const CATS=[...new Set(ITEMS.map(i=>i.cat))];if(!CATS.includes(cat))cat=CATS[0];$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===cat&&!q}">${(MENU.find(m=>m[0]===c)||[0,'🍽️'])[1]} ${c}<b>${ITEMS.filter(i=>i.cat===c).length}</b></button>`).join('');
+ const CATS=[...new Set(ITEMS.map(i=>i.cat))];if(!CATS.includes(cat))cat=CATS[0];$('cats').innerHTML=CATS.map(c=>`<button data-c="${c}" aria-pressed="${c===cat&&!q}">${c}<b>${ITEMS.filter(i=>i.cat===c).length}</b></button>`).join('');
  $('cnt').textContent=ITEMS.length+' dishes';
  $('promos').innerHTML=`<div class="promo pr-a"><div><span class="pill">New</span><h3>Family Mandi Feast</h3><p>Lamb mandi, 3 starters and drinks for 4. Today only.</p><b>${fm(189)}<span class="ix" data-i="chevr"></span></b></div><img src="${photo('Lamb Mandi')}" alt="Lamb mandi"></div><div class="promo pr-b"><div><span class="pill">Flash offer</span><h3>Karak + Luqaimat</h3><p>AI combo: bought together 1 in 5 times.</p><b>${fm(22)}<span class="ix" data-i="chevr"></span></b></div><img src="${photo('Luqaimat')}" alt="Luqaimat"></div><div class="promo pr-c"><div><span class="pill">Loyalty</span><h3>Double points</h3><p>Every bill over ${fm(150)} earns 2× Sufra points.</p><b>Scan phone<span class="ix" data-i="chevr"></span></b></div><img src="${photo('Kunafa')}" alt="Kunafa"></div>`;
  const list=q?ITEMS.filter(i=>(i.n+i.ar).toLowerCase().includes(q)):ITEMS.filter(i=>i.cat===cat);
@@ -924,10 +924,36 @@ html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
 @keyframes fl{50%{translate:0 -12px}}
 .lg-art::after{content:"";position:absolute;width:520px;height:520px;right:-160px;bottom:-200px;border-radius:50%;border:1px solid #ffffff14;box-shadow:inset 0 0 0 60px #ffffff06,inset 0 0 0 120px #ffffff05;animation:spin 40s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* offers fit the screen: three equal columns, no sideways scroll */
+.promos{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+.promo>div{max-width:62%}.promo img{width:150px;height:150px;right:-34px}
+@media(max-width:1280px){.promo h3{font-size:18px}.promo p{font-size:12px}.promo img{width:120px;height:120px;right:-30px}.promo>div{max-width:68%}}
+@media(max-width:900px){.promos{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;overflow-x:auto}}
 @media(max-height:820px){.stack3d .d3,.stack3d .d4{display:none}.stack3d{height:230px;margin-top:-20px;scale:.82;transform-origin:left top}.lg-pin{gap:14px;overflow:auto;justify-content:flex-start;padding-top:28px}.pad button{height:56px}.lg-art{padding:36px 40px}}
 @media(max-height:760px){.promo{min-height:124px;padding:16px 20px}.promo img{width:136px;height:136px}.thumb.ph{height:124px}.tk{height:calc(100vh - 72px - 40px)}.view{padding:20px}}
 @media(max-width:1050px){.tk{position:static;height:auto;max-height:none;min-height:520px}}
 @media(max-width:700px){.thumb.ph{height:120px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.promos{grid-auto-columns:86%}}
 @media (prefers-reduced-motion:reduce){.stack3d figure,.lg-art::after{animation:none}}
+
+/* v3.1: three offer cards always fit, aligned */
+.promos{gap:14px}
+.promo{min-height:150px;padding:20px 22px}
+.promo h3{font-size:clamp(17px,1.35vw,21px)}
+.promo p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.promo img{width:clamp(108px,9vw,150px);height:clamp(108px,9vw,150px)}
+.cats button{padding:10px 18px}
+
+/* v3.2: cards adapt to the space they actually get */
+.pos-l{container-type:inline-size}
+@container (max-width:760px){
+ .promo{min-height:136px;padding:16px 16px 16px 18px;align-items:flex-start}
+ .promo>div{max-width:100%}
+ .promo h3{font-size:16px;max-width:calc(100% - 64px)}
+ .promo p{font-size:12px;-webkit-line-clamp:2}
+ .promo img{width:60px;height:60px;top:14px;right:14px;transform:rotate(-6deg);box-shadow:0 8px 18px #0004,0 0 0 4px #ffffff2a}
+ .promo:hover img{transform:rotate(4deg) scale(1.05)}
+}
+@container (max-width:520px){.promos{grid-template-columns:1fr}}
+@media(max-width:1400px){.live{display:none}.me span:last-child{display:none}.me{padding:4px}.top{gap:8px}}
 </style>
 </body></html>

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sufra POS by DevX</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 36%22%3E%3Crect width=%2236%22 height=%2236%22 rx=%2211%22 fill=%22%23EF6A45%22/%3E%3Cpath d=%22M8 18h20a10 10 0 0 1-20 0Z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 36 36' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='36' height='36' rx='10' fill='%232B2739'/%3E%3Cpath d='M23.2 12.4c-1-1.6-2.9-2.6-5.1-2.6-3.1 0-5.3 1.8-5.3 4.3 0 2.6 2.3 3.5 5.3 4.2 3.1.7 5.4 1.7 5.4 4.4 0 2.6-2.3 4.4-5.5 4.4-2.3 0-4.3-1-5.3-2.8' fill='none' stroke='%23EF6A45' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='26.6' cy='9.6' r='1.9' fill='%23FBD677'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a shipped restaurant product, calm and fast under pressure
    IDEA: the terminal on the counter: dark glass, big touch targets, warm coral light
@@ -13,8 +13,8 @@
 :root[data-theme=dark]{--bg:#17110e;--p1:#211915;--p2:#2a211c;--p3:#352a24;--ln:#3a2e27;--ink:#f6efe9;--mu:#aa9d94;--co:#e3a679;--co2:#e3a67922;--on:#1d120c;--sh:none}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Poppins','IBM Plex Sans Arabic',system-ui,sans-serif;overflow:hidden}
-[dir=rtl] body{font-family:'IBM Plex Sans Arabic','Poppins',sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Instrument Sans','IBM Plex Sans Arabic',system-ui,sans-serif;overflow:hidden}
+[dir=rtl] body{font-family:'IBM Plex Sans Arabic','Instrument Sans',sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--co);outline-offset:2px}
@@ -54,7 +54,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
 </style>
 <div id="login">
  <div class="lg-art">
-  <div class="logo"><i class="lgm"><svg viewBox="0 0 36 36" width="100%" height="100%" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#EF6A45"/><path d="M8 18h20a10 10 0 0 1-20 0Z" fill="#fff"/><path d="M12 18c1-3 3-4 6-4s5 1 6 4" fill="none" stroke="#FBD677" stroke-width="2.2" stroke-linecap="round"/><path d="M21 7.5 25.5 15M24.5 7 27.5 13" stroke="#2B2739" stroke-width="1.8" stroke-linecap="round"/></svg></i>Sufra <span style="font-weight:500;opacity:.6">by DevX</span></div>
+  <div class="logo"><i class="lgm"><svg viewBox="0 0 36 36" width="100%" height="100%" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2B2739"/><path d="M23.2 12.4c-1-1.6-2.9-2.6-5.1-2.6-3.1 0-5.3 1.8-5.3 4.3 0 2.6 2.3 3.5 5.3 4.2 3.1.7 5.4 1.7 5.4 4.4 0 2.6-2.3 4.4-5.5 4.4-2.3 0-4.3-1-5.3-2.8" fill="none" stroke="#EF6A45" stroke-width="2.6" stroke-linecap="round"/><circle cx="26.6" cy="9.6" r="1.9" fill="#FBD677"/></svg></i>Sufra <span style="font-weight:500;opacity:.6">by DevX</span></div>
   <div><h1>The restaurant that runs itself.</h1><p style="margin-top:14px">Touch POS, kitchen display and an AI assistant that watches your restaurant and calls you when it matters. Built for the GCC and India.</p></div>
   <div class="dishcar" aria-hidden="true"><div class="dishcar-h"><span>Tonight on the menu</span><i></i></div><div class="dishcar-v"><div class="dishcar-t"><figure><img src="https://www.themealdb.com/images/media/meals/utqnjv1763598650.jpg/medium" alt=""><figcaption><b>Chicken Machboos</b><span>AED 45</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/04axct1763793018.jpg/medium" alt=""><figcaption><b>Mixed Grill</b><span>AED 68</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/76nffj1763593933.jpg/medium" alt=""><figcaption><b>Kunafa</b><span>AED 28</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg/medium" alt=""><figcaption><b>Hummus</b><span>AED 18</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/hcg6l91763596970.jpg/medium" alt=""><figcaption><b>Chicken Shawarma</b><span>AED 16</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/cr2kyr1763793839.jpg/medium" alt=""><figcaption><b>Lamb Mandi</b><span>AED 62</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/g373701551450225.jpg/medium" alt=""><figcaption><b>Shakshuka</b><span>AED 26</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/utqnjv1763598650.jpg/medium" alt=""><figcaption><b>Chicken Machboos</b><span>AED 45</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/04axct1763793018.jpg/medium" alt=""><figcaption><b>Mixed Grill</b><span>AED 68</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/76nffj1763593933.jpg/medium" alt=""><figcaption><b>Kunafa</b><span>AED 28</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg/medium" alt=""><figcaption><b>Hummus</b><span>AED 18</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/hcg6l91763596970.jpg/medium" alt=""><figcaption><b>Chicken Shawarma</b><span>AED 16</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/cr2kyr1763793839.jpg/medium" alt=""><figcaption><b>Lamb Mandi</b><span>AED 62</span></figcaption></figure><figure><img src="https://www.themealdb.com/images/media/meals/g373701551450225.jpg/medium" alt=""><figcaption><b>Shakshuka</b><span>AED 26</span></figcaption></figure></div></div></div>
  </div>
@@ -768,7 +768,7 @@ body{letter-spacing:-.005em}
 .ei{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.16em;flex:none}.ei svg{width:100%;height:100%;display:block}
 .ef{width:1.25em;height:1.25em;vertical-align:-.25em}
 .ix{display:inline-grid;place-items:center;width:18px;height:18px;flex:none}.ix svg{width:100%;height:100%}
-kbd{font:600 11px/1 'Poppins',sans-serif;padding:4px 6px;border-radius:7px;background:var(--p3);color:var(--mu)}
+kbd{font:600 11px/1 'Instrument Sans',sans-serif;padding:4px 6px;border-radius:7px;background:var(--p3);color:var(--mu)}
 .btn{border-radius:14px;transition:transform .12s,box-shadow .2s,background .2s}.btn:active{transform:scale(.98)}
 .btn.co{box-shadow:var(--lift)}.btn.gh{background:var(--p1)}
 .card{border:0;box-shadow:var(--sh);border-radius:var(--r)}
@@ -814,7 +814,7 @@ kbd{font:600 11px/1 'Poppins',sans-serif;padding:4px 6px;border-radius:7px;backg
 .tb-search .tb-sl{flex:1;text-align:start}
 .tb-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--p1);box-shadow:var(--sh);color:var(--ink);transition:color .15s,background .15s}
 .tb-ic:hover{color:var(--co)}.tb-ic.co{background:var(--co);color:#fff;box-shadow:var(--lift)}
-.tb-tx{width:auto;padding:0 12px;font-weight:600;font-size:13px;font-family:'IBM Plex Sans Arabic','Poppins',sans-serif}
+.tb-tx{width:auto;padding:0 12px;font-weight:600;font-size:13px;font-family:'IBM Plex Sans Arabic','Instrument Sans',sans-serif}
 .tb-cur{display:flex;align-items:center;gap:6px;height:42px;padding:0 6px 0 12px;border-radius:14px;background:var(--p1);box-shadow:var(--sh);color:var(--mu)}
 .tb-cur select{border:0!important;background:transparent!important;min-height:0!important;font-weight:600;color:var(--ink);padding:0 4px!important}
 .live{padding:6px 12px;border-radius:99px;background:var(--mi2);font-size:12.5px}
@@ -998,5 +998,16 @@ html{scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
 
 .item .q{top:18px;inset-inline-start:18px}
 .item .pr .dsc{position:absolute;top:18px;inset-inline-end:50px;margin:0;z-index:3;height:30px;display:grid;place-items:center;padding:0 10px;border-radius:99px}
+
+/* v3.6: type and brand */
+body{font-family:'Instrument Sans','IBM Plex Sans Arabic',system-ui,sans-serif;font-size:15px;letter-spacing:0;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+h1,h2,h3,.crumb h2,.sb-name b,.promo h3,.tot .g{letter-spacing:-.02em;font-weight:600}
+h1{font-weight:600}.lg-art h1{font-weight:600;letter-spacing:-.035em;font-stretch:92%}
+b,strong{font-weight:600}
+.btn,.cats button,.seg button{font-weight:600}
+.num,.tot .g,.kpi b{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.logo{font-weight:600;letter-spacing:-.02em;gap:12px}.logo span{font-weight:400!important}
+.sb-name b{font-size:19px}
+kbd{font-family:'Instrument Sans',sans-serif}
 </style>
 </body></html>

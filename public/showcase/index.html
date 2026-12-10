@@ -63,6 +63,7 @@ input.f,select.f,textarea.f{width:100%;min-height:46px;border-radius:12px;border
   <div class="pin-brand"><span class="pin-em"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><g fill="none" stroke="#9A161F" stroke-width="2" stroke-linejoin="round"><rect x="12" y="12" width="24" height="24" rx="3"/><rect x="12" y="12" width="24" height="24" rx="3" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="7"/></g><circle cx="24" cy="24" r="2.2" fill="#F4EFEA"/></svg></span><span><b>SUFRA</b><small>Restaurant OS</small></span></div>
   <div class="pin-head"><span class="pin-hello" id="pinHello"></span><h2 data-t="whoS">Who’s on shift?</h2><p class="mu sm" id="lgOutlet">Al Bait Grill · Jumeirah, Dubai</p></div>
   <div class="staff" id="staff"></div>
+  <p class="sp-hi" id="spHi" aria-live="polite"></p>
   <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
   <div class="pad" id="pad"></div>
   <p class="mu sm">Forgot your PIN? Ask the manager on duty.</p>
@@ -412,8 +413,10 @@ let lang='en';
 /* ---- staff & login ---- */
 const STAFF=[['Ravi','Cashier','#d9542b'],['Aisha','Manager','#2f7de1'],['Omar','Owner','#17a673'],['Joseph','Waiter','#f3a21d'],['Sara','Cashier','#9b51e0'],['Imran','Chef','#5b2412']];
 let who=STAFF[0],pin='';
-$('staff').innerHTML=STAFF.map((s,i)=>`<button data-i="${i}" aria-pressed="${i===0}"><span class="av" style="background:${s[2]}">${s[0][0]}</span>${s[0]}<span class="mu" style="font-size:11px">${s[1]}</span></button>`).join('');
-$('staff').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=STAFF[b.dataset.i];[...$('staff').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const SHIFT={Ravi:'Till 1 · 5 – 11 pm',Aisha:'Floor lead · 4 pm – close',Omar:'Owner access',Joseph:'Tables 1 – 8 · 6 pm – close',Sara:'Till 2 · 5 – 11 pm',Imran:'Grill station · 3 – 11 pm'};
+$('staff').innerHTML=STAFF.map((s,i)=>`<button class="sp" data-i="${i}" aria-pressed="${i===0}" aria-label="${s[0]}, ${s[1]}"><span class="sp-av"><span class="av">${s[0][0]}</span><i class="sp-ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i></span><b>${s[0]}</b><small>${s[1]}</small></button>`).join('');
+const spHi=()=>{const el=$('spHi');if(!el)return;el.classList.remove('in');void el.offsetWidth;el.innerHTML=`<em>Welcome back, <b>${who[0]}</b></em><span>${SHIFT[who[0]]||who[1]}</span>`;el.classList.add('in')};
+$('staff').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=STAFF[b.dataset.i];[...$('staff').children].forEach(x=>x.setAttribute('aria-pressed',x===b));pin='';dots();spHi()};
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 const dots=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i<pin.length));
 $('pad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
@@ -668,7 +671,7 @@ $('ramBtn').onclick=()=>{ram=!ram;$('ramBtn').classList.toggle('co',ram);
  else if(!ram){const i=MENU.findIndex(m=>m[0]==='Iftar');if(i>-1){MENU.splice(i,1);ITEMS.splice(0,4)}cat='Grills'}
  renderPOS();toast(ram?'Ramadan mode on · iftar menu, maghrib countdown and pre-orders enabled':'Ramadan mode off')};
 $('offBtn').onclick=()=>{off=!off;const l=document.querySelector('.live');l.style.color=off?'var(--am)':'';l.textContent=off?'Offline · 3 orders queued':'Online · synced';$('offBtn').querySelector('.ix').dataset.i=off?'wifioff':'wifi';window.dispatchEvent(new Event('sufra:nav'));$('offBtn').classList.toggle('co',off);toast(off?'Internet lost. Orders, payments and printing keep working on the terminal.':'Back online. 3 offline orders synced to the cloud.')};
-document.querySelector('.lg-pin').insertAdjacentHTML('beforeend','<button class="btn gh" id="faceBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0M12 10v3"/></svg>Clock in with Face ID</button>');
+document.querySelector('.lg-pin').insertAdjacentHTML('beforeend','<button class="btn gh" id="faceBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10h.01M15 10h.01M9.5 15a3.5 3.5 0 0 0 5 0M12 10v3"/></svg>Clock in with Face ID</button><div class="tonight" aria-label="Tonight at Al Bait Grill"><span class="tn-l"><i></i>Tonight</span><div class="tn-v"><div class="tn-t" id="tnT"></div></div></div>');
 $('faceBtn').onclick=()=>{md.innerHTML=`<div style="display:grid;justify-items:center;gap:14px;text-align:center"><div style="width:180px;height:180px;border-radius:50%;border:4px solid var(--co);display:grid;place-items:center;font-size:70px;position:relative;overflow:hidden">🙂<div class="beam go" style="position:absolute;left:0;right:0;height:50px;background:linear-gradient(transparent,#3ddc9788,transparent);animation:scan 1.6s ease-in-out"></div></div><h2 id="fT">Scanning face…</h2><p class="mu sm">Uses the Wasl HRMS Face ID engine. Attendance goes straight to payroll.</p></div>`;ov.hidden=false;
  setTimeout(()=>{$('fT').textContent='Welcome, '+who[0]+' · clocked in '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});setTimeout(()=>{close();enter()},1200)},1700)};
 /* devices tab in admin */
@@ -753,6 +756,10 @@ ic.kins='<path d="M4 20V11M10 20V5M16 20v-6M2 20h20"/>';
 (()=>{const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening',sv=h<11?'Breakfast':h<16?'Lunch service':'Dinner service';const el=$('pinHello');if(el)el.innerHTML=`<i></i>${g} · ${sv}`;
  $('pad').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;const r=b.getBoundingClientRect(),w=document.createElement('span');w.className='rip';w.style.left=(e.clientX-r.left)+'px';w.style.top=(e.clientY-r.top)+'px';b.appendChild(w);setTimeout(()=>w.remove(),500);try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}});
 })();
+
+/* login: welcome line + "Tonight" ticker */
+(()=>{spHi();const T=[['42','reservations, peak at 8 pm'],['Lamb Mandi','is tonight\'s special'],['11 min','average kitchen time today'],['Table 7','booked for a birthday at 8:30'],['6','team members on shift']];let n=0;
+ const show=()=>{const [a,b]=T[n++%T.length],el=$('tnT');if(!el)return;el.classList.remove('in');void el.offsetWidth;el.innerHTML=`<b>${a}</b> ${b}`;el.classList.add('in')};show();setInterval(show,3200)})();
 /* kitchen insights */
 let kRange='today';
 function renderKins(){const m={today:1,week:6.4,month:27}[kRange];const top=[['Mixed Grill',124],['Chicken Machboos',102],['Chicken Shawarma',96],['Lamb Mandi',81],['Kunafa',74],['Hummus',66]];
@@ -1282,5 +1289,43 @@ input,textarea,.bar input,.sr input,select{box-shadow:var(--neo-in)!important;bo
 .sb-ind::before{left:-4px}
 .sb-ai svg{width:20px;height:20px}
 .mbar button[aria-current=true] span{background:var(--co2)!important;color:var(--co)!important}
+
+/* ===== v9: profile picker, welcome line, Tonight ticker ===== */
+.staff{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px!important;width:100%;max-width:660px;margin:6px auto 0;align-items:start}
+.staff .sp{all:unset;box-sizing:border-box;display:grid;justify-items:center;gap:4px;padding:12px 4px 10px;border-radius:20px;cursor:pointer;text-align:center;transition:background .25s;animation:spin2 .55s cubic-bezier(.2,.8,.2,1) both}
+.staff .sp:nth-child(2){animation-delay:.06s}.staff .sp:nth-child(3){animation-delay:.12s}.staff .sp:nth-child(4){animation-delay:.18s}.staff .sp:nth-child(5){animation-delay:.24s}.staff .sp:nth-child(6){animation-delay:.3s}
+@keyframes spin2{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.staff .sp:hover{background:color-mix(in srgb,var(--p3) 55%,transparent)}
+.staff .sp:focus-visible{outline:2px solid var(--co);outline-offset:2px}
+.sp-av{position:relative;width:64px;height:64px;margin-bottom:6px}
+.sp .av{width:64px!important;height:64px!important;border-radius:50%!important;font-size:22px!important;font-weight:600;display:grid;place-items:center;background:var(--bg)!important;color:var(--ink)!important;box-shadow:var(--neo-s);transition:box-shadow .3s,background .3s,color .3s;animation:none!important}
+.sp b{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.2}
+.sp small{font-size:12px;color:var(--mu);line-height:1.2}
+.sp-ck{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--co);color:#F4EFEA;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg);transform:scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.sp-ck svg{width:12px;height:12px}
+.staff .sp[aria-pressed=true] .av{background:var(--co)!important;color:#F4EFEA!important;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--co),0 10px 22px #9A161F40}
+.staff .sp[aria-pressed=true] .sp-ck{transform:scale(1)}
+.staff .sp[aria-pressed=true] b{color:var(--co)}
+.staff .sp[aria-pressed=true],.staff .sp:active{transform:none!important;box-shadow:none!important}
+.sp-hi{margin:2px 0 0;text-align:center;font-size:14px;color:var(--mu);display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:22px}
+.sp-hi b{color:var(--ink);font-weight:600}
+.sp-hi span{padding:3px 10px;border-radius:99px;background:var(--co2);color:var(--co);font-size:12px;font-weight:600}
+.sp-hi.in{animation:fadeup .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tonight{display:flex;align-items:center;gap:12px;margin-top:4px;padding:8px 8px 8px 10px;border-radius:99px;background:var(--bg);box-shadow:var(--neo-in);max-width:420px;width:100%;animation:rise .6s .8s both}
+.tn-l{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;background:var(--co);color:#F4EFEA;font-size:12px;font-weight:600;flex:none}
+.tn-l i{width:6px;height:6px;border-radius:50%;background:#F4EFEA;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.tn-v{overflow:hidden;height:20px;flex:1;min-width:0}
+.tn-t{font-size:13.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px}
+.tn-t b{color:var(--ink);font-weight:600}
+.tn-t.in{animation:tick .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes tick{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.staff{grid-template-columns:repeat(3,minmax(0,1fr));max-width:380px;row-gap:4px!important}.sp-av,.sp .av{width:58px!important;height:58px!important}.tonight{max-width:360px}}
+@media (prefers-reduced-motion:reduce){.staff .sp,.tn-t.in,.sp-hi.in,.tn-l i{animation:none!important}}
+
+.staff .sp,.staff .sp:hover,.staff .sp[aria-pressed=true]{background:transparent!important;box-shadow:none!important;border:0!important}
+.staff .sp:hover .av{box-shadow:var(--neo)}
+.sp-hi em{font-style:normal}
 </style>
 </body></html>

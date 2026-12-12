@@ -1230,7 +1230,7 @@ function cloudBadge(t){let b=$('cloudB');if(!b){b=document.createElement('span')
 (async()=>{if(location.protocol==='file:')return;try{const r=await fetch('/api/store',{cache:'no-store'});const j=await r.json();if(!j.configured||j.error)return;CLOUD.on=true;
  const keys=Object.keys(j.data||{}),local=+(localStorage.getItem('sufra-sync-at')||0);
  if(!keys.length){try{save()}catch(e){}saveTeam();saveFaces();saveWaste();saveClock();LS.set('sufra-plan',PLAN);
-  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSufra(k))CLOUD.dirty[k]=localStorage.getItem(k)}await cloudPush();toast('Database connected · demo data saved to the cloud');return}
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSufra(k))CLOUD.dirty[k]=localStorage.getItem(k)}await cloudPush();toast('Database connected ('+(j.db==='mongodb'?'MongoDB':'Redis')+') · demo data saved');return}
  if(j.at>local){keys.forEach(k=>_set.call(localStorage,k,j.data[k]));_set.call(localStorage,'sufra-sync-at',String(j.at));if(!sessionStorage.getItem('sufra-hydrated')){sessionStorage.setItem('sufra-hydrated','1');location.reload()}}
  else cloudBadge('Cloud database connected')}catch(e){}})();
 

@@ -1,66 +1,50 @@
-// Sufra cloud store: keeps the showcase's saved data (orders, team, faces, waste, shifts, plan)
-// in a Redis database (Upstash / Vercel KV) through its REST API. No extra packages needed.
-export const dynamic = 'force-dynamic';
+// Sufra cloud store: saves the showcase's data (orders, menu, team, faces, waste, shifts, plan).
+// MongoDB when MONGODB_URI is set, otherwise Upstash Redis / Vercel KV.
+import { backend } from '@/lib/store';
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-const HASH = 'sufra:store';
-const AT = 'sufra:at';
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 const KEY_OK = /^sufra[-a-z0-9]{0,40}$/;
 const MAX = 900_000;
-
-async function redis(cmd: (string | number)[]) {
-  const r = await fetch(URL_, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cmd),
-    cache: 'no-store',
-  });
-  const j = await r.json();
-  if (!r.ok || j.error) throw new Error(j.error || `Redis ${r.status}`);
-  return j.result;
-}
-
 const off = () => Response.json({ configured: false }, { status: 503 });
 
 export async function GET() {
-  if (!URL_ || !TOKEN) return off();
+  const b = backend();
+  if (!b) return off();
   try {
-    const flat: string[] = (await redis(['HGETALL', HASH])) || [];
-    const data: Record<string, string> = {};
-    for (let i = 0; i < flat.length; i += 2) data[flat[i]] = flat[i + 1];
-    const at = Number((await redis(['GET', AT])) || 0);
-    return Response.json({ configured: true, at, data });
+    const { at, data } = await b.all();
+    return Response.json({ configured: true, db: b.name, at, data });
   } catch (e) {
-    return Response.json({ configured: true, error: String(e) }, { status: 502 });
+    return Response.json({ configured: true, db: b.name, error: String(e) }, { status: 502 });
   }
 }
 
 export async function PUT(req: Request) {
-  if (!URL_ || !TOKEN) return off();
+  const b = backend();
+  if (!b) return off();
   try {
     const body = await req.json();
-    const data = body && typeof body.data === 'object' ? body.data : null;
-    if (!data) return Response.json({ error: 'data missing' }, { status: 400 });
-    const args: string[] = [];
+    const src = body && typeof body.data === 'object' ? body.data : null;
+    if (!src) return Response.json({ error: 'data missing' }, { status: 400 });
+    const data: Record<string, string> = {};
     let size = 0;
-    for (const [k, v] of Object.entries(data)) {
+    for (const [k, v] of Object.entries(src)) {
       if (!KEY_OK.test(k) || typeof v !== 'string') continue;
       size += v.length;
-      args.push(k, v);
+      data[k] = v;
     }
     if (size > MAX) return Response.json({ error: 'too large' }, { status: 413 });
-    const at = Date.now();
-    if (args.length) await redis(['HSET', HASH, ...args]);
-    await redis(['SET', AT, at]);
-    return Response.json({ ok: true, at, saved: args.length / 2 });
+    const at = await b.put(data);
+    return Response.json({ ok: true, db: b.name, at, saved: Object.keys(data).length });
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 502 });
   }
 }
 
 export async function DELETE() {
-  if (!URL_ || !TOKEN) return off();
-  await redis(['DEL', HASH, AT]);
+  const b = backend();
+  if (!b) return off();
+  await b.clear();
   return Response.json({ ok: true });
 }

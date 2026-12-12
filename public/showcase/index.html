@@ -812,9 +812,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#tmAdd')){STAFF.push(
 })();
 
 /* phone login: always fit the visible screen */
-(()=>{const fit=()=>{const el=document.querySelector('.lg-pin'),lg=$('login');if(!el||lg.hidden)return;el.style.zoom='';if(innerWidth>900)return;
+(()=>{const fit=()=>{const el=document.querySelector('.lg-pin'),lg=$('login');if(!el||lg.hidden)return;el.style.zoom='';
  const kids=[...el.children].filter(c=>c.offsetParent);if(!kids.length)return;const bottom=Math.max(...kids.map(c=>c.getBoundingClientRect().bottom))+12,top=el.getBoundingClientRect().top,h=(window.visualViewport?visualViewport.height:innerHeight);
- const need=bottom-top;if(need>h){el.style.zoom=Math.max(.6,h/need).toFixed(3)}};
+ const need=bottom-top;if(need>h){el.style.zoom=Math.max(.62,h/need).toFixed(3)}};
  addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);addEventListener('load',fit);setTimeout(fit,50);setTimeout(fit,900);document.fonts&&document.fonts.ready.then(fit);})();
 UI.sl='<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>';UI.dl='<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>';
 
@@ -906,7 +906,7 @@ let rider=null;
 function renderRider(){let box=$('riderRow');if(!box){box=document.createElement('div');box.id='riderRow';$('mode').after(box)}
  if(mode!=='Delivery'){box.hidden=true;return}box.hidden=false;const rs=STAFF.filter(s=>s[1]==='Delivery rider');
  if(rider&&!rs.some(r=>r[0]===rider))rider=null;
- box.innerHTML=`<div class="rd-h"><span>Delivered by</span><button data-goto="team" class="rd-add">${isvg('spark')}Add rider</button></div><div class="rd-list">${rs.map(r=>{const st=RIDER_STATE[r[0]]||'Available',busy=st!=='Available';return `<button class="rd" data-rider="${esc(r[0])}" aria-pressed="${rider===r[0]}"><span class="av">${avHtml(r)}</span><span class="rd-t"><b>${esc(r[0])}</b><small class="${busy?'busy':''}">${esc(st)}</small></span></button>`}).join('')||'<p class="mu sm">No riders yet. Add one in Setup › Team.</p>'}</div>`}
+ box.innerHTML=`<div class="rd-h"><span>Delivered by</span><button data-goto="team" class="rd-add">${isvg('spark')}Add rider</button></div><div class="rd-list">${rs.map(r=>{const st=RIDER_STATE[r[0]]||'Available',busy=st!=='Available';return `<button class="rd" data-rider="${esc(r[0])}" aria-pressed="${rider===r[0]}"><span class="av">${avHtml(r)}</span><span class="rd-t"><b>${esc(r[0])}</b><small class="${busy?'busy':''}">${busy?'On a trip':'Free'}</small></span></button>`}).join('')||'<p class="mu sm">No riders yet. Add one in Setup › Team.</p>'}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rider]');if(!b)return;rider=b.dataset.rider;renderRider();toast(`${rider} will deliver order #${ono}`)});
 const _renderPOS=renderPOS;renderPOS=function(){_renderPOS.apply(this,arguments);renderRider()};
 
@@ -1116,6 +1116,13 @@ setInterval(()=>{const c=$('shiftChip');if(c&&who&&CLOCK[who[0]])c.textContent='
 window.addEventListener('sufra:nav',()=>{const me=document.querySelector('.sb-me .sb-lbl small');if(me&&who){me.innerHTML=CLOCK[who[0]]?`<span class="on-txt" id="shiftChip">On shift · ${dur(Date.now()-CLOCK[who[0]])}</span>`:esc(who[1])}});
 pinMode();
 
+
+/* v15: login order = mode, Face ID first, then PIN; compact riders */
+(()=>{const lp=document.querySelector('.lg-pin'),fb=$('faceBtn'),dt=$('dots');
+ const or=document.createElement('div');or.className='lg-or';or.innerHTML='<span>or enter your PIN</span>';
+ dt.before(fb);dt.before(or);const pm=$('pinMode');if(pm)$('staff').before(pm);
+ const lbl=()=>{fb.innerHTML=fb.querySelector('svg').outerHTML+'<span>'+(PMODE==='out'?'Clock out with Face ID':'Clock in with Face ID')+'</span>'};
+ const _pm=pinMode;pinMode=function(){_pm();const m=$('pinMode');if(m&&m.nextElementSibling!==$('staff'))$('staff').before(m);lbl();window.dispatchEvent(new Event('resize'))};pinMode()})();
 if(typeof renderStaffPicker==='function'){const _rsp=renderStaffPicker;renderStaffPicker=function(){_rsp.apply(this,arguments);pinMode()}}
 /* kitchen insights */
 let kRange='today';
@@ -1948,5 +1955,19 @@ button.rp-bar{cursor:pointer}.rp-bar small{grid-column:2/-1;margin-top:-4px}.rp-
 #lkOut b{color:var(--co)}
 #v-reports,#repBody,.rp-grid>*{min-width:0}
 @media(max-width:700px){.rk-row{grid-template-columns:repeat(2,minmax(0,1fr))}.rk b{font-size:19px}.rp-bar-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.rp-bar-top .rp-seg{grid-column:1/-1}.rp-sel select{width:100%}.rp-act{grid-column:1/-1}.rp-act .btn{width:100%;justify-content:center}.rt-tabs{width:100%}.rt-tabs button{padding:9px 12px}.rh{padding:20px}}
+
+/* v15 fit & alignment */
+.lg-pin{overflow-y:auto!important;justify-content:flex-start!important;gap:14px!important;padding:24px 20px!important}
+.lg-pin>:first-child{margin-top:auto}.lg-pin>:last-child{margin-bottom:auto}
+.lg-pin .pm-seg{margin:0 auto}
+#faceBtn{order:0;width:min(320px,100%);height:52px;justify-content:center;background:var(--co)!important;color:#F4EFEA!important;box-shadow:0 10px 24px -10px #9A161F99!important;font-weight:600;font-size:15px;border-radius:16px!important;display:flex;align-items:center}
+.lg-or{display:flex;align-items:center;gap:12px;width:min(320px,100%);color:var(--mu);font-size:12.5px}.lg-or:before,.lg-or:after{content:"";flex:1;height:1px;background:var(--ln)}
+.lg-pin .pad button{height:58px}
+@media(max-height:900px){.lg-pin .pad button{height:50px!important}.lg-pin .staff button{padding:6px 4px}.pin-head h2{font-size:24px}}
+#riderRow{gap:6px;margin-top:8px}
+.rd-list{display:flex!important;gap:8px;overflow-x:auto;padding:3px 2px 4px;scrollbar-width:none}.rd-list::-webkit-scrollbar{display:none}
+.rd{flex:none;padding:5px 12px 5px 5px!important;border-radius:99px!important;gap:8px!important}
+.rd .av{width:28px!important;height:28px!important}.rd-t b{font-size:13px!important}.rd-t small{font-size:11px!important}
+.tk-l{min-height:130px}
 </style>
 </body></html>

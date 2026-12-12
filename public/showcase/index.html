@@ -1102,7 +1102,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!
 function shiftSummary(name){const st=CLOCK[name],now=Date.now(),O=RD.filter(o=>o.day===0),n=Math.max(3,Math.round(O.length*Math.min(1,(now-st)/(6*36e5))/3));
  return {st,now,n,rev:O.slice(0,n).reduce((s,o)=>s+o.tot,0)}}
 function clockOutSheet(name,after){const x=shiftSummary(name);delete CLOCK[name];saveClock();
- md.innerHTML=`<div class="co-sh"><span class="co-ic">${isvg('lock')}</span><h3>${esc(name)} clocked out</h3><p class="mu sm">Shift ${hhmm(x.st)} – ${hhmm(x.now)} · ${dur(x.now-x.st)}</p>
+ md.innerHTML=`<div class="co-sh"><span class="co-ic">${isvg('lock')}</span><h3>${esc(name)} clocked out</h3><span class="sid">${(()=>{const st=STAFF.find(s=>s[0]===name);return st?sid(st):''})()}</span><p class="mu sm">Shift ${hhmm(x.st)} – ${hhmm(x.now)} · ${dur(x.now-x.st)}</p>
   <div class="co-g"><div><small>Orders</small><b class="num">${x.n}</b></div><div><small>Sales</small><b class="num">${ccy(x.rev)}</b></div><div><small>Cash drawer</small><b>Counted</b></div></div>
   <button class="btn co" id="coOk" style="width:100%">Done</button></div>`;ov.hidden=false;$('coOk').onclick=()=>{close();after&&after()}}
 function pinOk(){if(PMODE==='out'){if(!CLOCK[who[0]]){toast(who[0]+' is not clocked in');pin='';dots();return}clockOutSheet(who[0],()=>{PMODE='in';pinMode()});pin='';dots();pinMode();return}
@@ -1124,6 +1124,98 @@ pinMode();
  const lbl=()=>{fb.innerHTML=fb.querySelector('svg').outerHTML+'<span>'+(PMODE==='out'?'Clock out with Face ID':'Clock in with Face ID')+'</span>'};
  const _pm=pinMode;pinMode=function(){_pm();const m=$('pinMode');if(m&&m.nextElementSibling!==$('staff'))$('staff').before(m);lbl();window.dispatchEvent(new Event('resize'))};pinMode()})();
 if(typeof renderStaffPicker==='function'){const _rsp=renderStaffPicker;renderStaffPicker=function(){_rsp.apply(this,arguments);pinMode()}}
+UI.play='<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>';UI.pause='<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>';
+
+/* ===== v16: nightly summary (play, share, PDF, audio) + staff IDs + register unknown face ===== */
+const sid=st=>{const i=STAFF.indexOf(st);if(!st[7]){st[7]='SF-'+String(101+i);saveTeam()}return st[7]};
+STAFF.forEach(sid);
+function nightData(){const O=RD.filter(o=>o.day===0),L=RD.filter(o=>o.day===7),S=a=>a.reduce((s,o)=>s+o.tot,0);
+ const rev=S(O),lrev=S(L),pay={},ch={},it={};O.forEach(o=>{pay[o.pay]=(pay[o.pay]||0)+o.tot;ch[o.ch]=(ch[o.ch]||0)+1;o.its.forEach(i=>{it[i.n]=it[i.n]||{q:0,r:0};it[i.n].q+=i.q;it[i.n].r+=i.p*i.q})});
+ const top=Object.entries(it).sort((a,b)=>b[1].q-a[1].q),slow=ITEMS.filter(i=>!it[i.n]).slice(0,3).map(i=>i.n);
+ const t0=new Date();t0.setHours(0,0,0,0);const w=WASTE.filter(x=>x.d>=t0.getTime()),wc=w.reduce((s,x)=>s+x.c,0);
+ const onShift=Object.entries(CLOCK).map(([n,t])=>[n,t]);const del=O.filter(o=>o.pay==='Delivery');
+ return {date:new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),rev,lrev,pct:lrev?(rev-lrev)/lrev*100:0,n:O.length,avg:rev/(O.length||1),pay,ch,top:top.slice(0,5),slow,del:del.length,delRev:S(del),wc,wn:w.length,onShift,fc:rev*0.94,peak:'8 – 9 pm'}}
+function nightText(d,short){const up=d.pct>=0?'up':'down';const t=[
+ `Good evening Omar. Here is tonight's summary for Al Bait Grill, ${d.date}.`,
+ `Sales were ${ccy(d.rev)} from ${d.n} orders, ${up} ${Math.abs(d.pct).toFixed(0)} percent on the same day last week. The average bill was ${ccy(d.avg)} and the busiest hour was ${d.peak}.`,
+ `Card brought ${ccy(d.pay.Card||0)}, cash ${ccy(d.pay.Cash||0)}, and delivery ${ccy(d.delRev)} across ${d.del} delivery orders.`,
+ `The best seller was ${d.top[0]?d.top[0][0]:'Mixed Grill'} with ${d.top[0]?d.top[0][1].q:0} sold, followed by ${d.top.slice(1,3).map(x=>x[0]).join(' and ')}.`,
+ d.slow.length?`${d.slow.join(', ')} did not sell today, so consider a combo or removing them.`:'',
+ `One issue: three items were voided after payment on Till 2, and that is under review. Lamb ran out at 8:12 pm, so I have drafted tomorrow's supplier order.`,
+ `Waste logged today came to ${ccy(d.wc)} from ${d.wn} entries.`,
+ `Tomorrow I expect about ${ccy(d.fc)}. Have a good night.`].filter(Boolean);return short?t.slice(1,4).join(' '):t.join(' ')}
+let vnPlaying=false;
+$('sumBtn').onclick=()=>{const d=nightData(),txt=nightText(d),secs=Math.round(txt.split(' ').length/2.6);
+ md.innerHTML=`<div class="ns"><div class="ns-h"><span class="ns-av">${isvg('check')}</span><div><b>Sufra · Al Bait Grill</b><small class="mu">WhatsApp · tonight’s summary</small></div></div>
+ <div class="ns-vn"><button class="ns-play" id="vnPlay" aria-label="Play voice note">${isvg('play')}</button><div class="ns-wv" id="vnWv">${Array.from({length:42},(_,i)=>`<i style="height:${6+((i*29)%24)}px"></i>`).join('')}</div><span class="num mu sm" id="vnT">0:${String(secs).padStart(2,'0')}</span></div>
+ <div class="ns-body"><p class="ns-date">${d.date}</p>
+  <div class="ns-k"><div><small>Sales</small><b class="num">${ccy(d.rev)}</b><span class="dl ${d.pct>=0?'up':'dn'}">${d.pct>=0?'+':''}${d.pct.toFixed(1)}%</span></div><div><small>Orders</small><b class="num">${d.n}</b></div><div><small>Avg bill</small><b class="num">${ccy(d.avg)}</b></div><div><small>Delivery</small><b class="num">${ccy(d.delRev)}</b></div></div>
+  <h4>Payments</h4><p>Card ${ccy(d.pay.Card||0)} · Cash ${ccy(d.pay.Cash||0)} · Delivery apps ${ccy(d.pay.Delivery||0)}</p>
+  <h4>Top sellers</h4><ol>${d.top.slice(0,3).map(([n,x])=>`<li>${esc(n)} <span class="mu">· ${x.q} sold · ${ccy(x.r)}</span></li>`).join('')}</ol>
+  <h4>Needs attention</h4><ul><li>3 voids after payment on Till 2, under review</li><li>Lamb ran out at 8:12 pm, supplier order drafted</li>${d.slow.length?`<li>Not sold today: ${d.slow.map(esc).join(', ')}</li>`:''}<li>Waste logged: ${ccy(d.wc)} (${d.wn} entries)</li></ul>
+  <h4>Tomorrow</h4><p>Forecast ${ccy(d.fc)} · peak ${d.peak}</p></div>
+ <div class="ns-acts"><button class="btn ns-wa" id="nsWa">${isvg('phone')}Share on WhatsApp</button><button class="btn gh" id="nsPdf">${isvg('dl')}Report PDF</button><button class="btn gh" id="nsAud">${isvg('dl')}Audio</button></div>
+ <button class="btn co" id="cS" style="width:100%">Close</button></div>`;ov.hidden=false;
+ const bars=[...md.querySelectorAll('#vnWv i')];let tick=null;
+ const stopVn=()=>{vnPlaying=false;stopSpeak();clearInterval(tick);$('vnPlay')&&($('vnPlay').innerHTML=isvg('play'));bars.forEach(b=>b.classList.remove('on'))};
+ $('vnPlay').onclick=async()=>{if(vnPlaying)return stopVn();if(!('speechSynthesis' in window)){toast('This browser cannot play voice notes');return}vnPlaying=true;$('vnPlay').innerHTML=isvg('pause');
+  let e=0;tick=setInterval(()=>{e++;const f=Math.min(1,e/(secs*4));bars.forEach((b,i)=>b.classList.toggle('on',i/bars.length<f));const r=Math.max(0,secs-Math.round(e/4));$('vnT')&&($('vnT').textContent='0:'+String(r).padStart(2,'0'))},250);
+  await speak(txt,'en');if(vnPlaying)stopVn()};
+ $('cS').onclick=()=>{stopVn();close()};
+ $('nsWa').onclick=()=>shareNight(d);$('nsPdf').onclick=()=>nightPdf(d);$('nsAud').onclick=()=>nightAudio(txt)};
+async function shareNight(d){const msg=`*Sufra · Al Bait Grill, tonight's summary*\n${d.date}\n\nSales: ${ccy(d.rev)} (${d.pct>=0?'+':''}${d.pct.toFixed(1)}% vs last week)\nOrders: ${d.n} · Avg bill ${ccy(d.avg)}\nCard ${ccy(d.pay.Card||0)} · Cash ${ccy(d.pay.Cash||0)} · Delivery ${ccy(d.delRev)}\nBest seller: ${d.top[0]?d.top[0][0]:''}\n\nNeeds attention:\n- 3 voids after payment on Till 2\n- Lamb ran out at 8:12 pm, supplier order drafted\n- Waste logged ${ccy(d.wc)}\n\nTomorrow: about ${ccy(d.fc)}`;
+ try{const f=await nightPdf(d,true);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg,title:'Tonight’s summary'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')}
+const loadJs=(u,g)=>window[g]?Promise.resolve(window[g]):new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=()=>r(window[g]);s.onerror=j;document.head.appendChild(s)});
+async function nightPdf(d,asFile){let J;try{J=(await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','jspdf')).jsPDF}catch(e){if(!asFile)toast('Could not load the PDF maker. Check the connection.');return null}
+ const doc=new J({unit:'pt',format:'a4'}),W=595,G=[154,22,31],INK=[43,20,22],MU=[120,100,100],IV=[244,239,234];
+ doc.setFillColor(...G);doc.rect(0,0,W,120,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(24);doc.text('SUFRA',40,52);
+ doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('RESTAURANT OS  ·  AL BAIT GRILL, JUMEIRAH',40,70);doc.setFontSize(18);doc.text('Tonight’s summary',40,100);doc.setFontSize(10);doc.text(d.date,W-40,100,{align:'right'});
+ const K=[['Sales',ccy(d.rev)],['Orders',String(d.n)],['Avg bill',ccy(d.avg)],['vs last week',(d.pct>=0?'+':'')+d.pct.toFixed(1)+'%']];let x=40,y=148;
+ K.forEach(([l,v])=>{doc.setFillColor(...IV);doc.roundedRect(x,y,120,62,8,8,'F');doc.setTextColor(...MU);doc.setFontSize(9);doc.text(l.toUpperCase(),x+12,y+20);doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(v,x+12,y+44);doc.setFont('helvetica','normal');x+=131});
+ y=246;const H=t=>{doc.setTextColor(...G);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(t,40,y);doc.setDrawColor(230,215,215);doc.line(40,y+6,W-40,y+6);y+=24;doc.setFont('helvetica','normal')};
+ const row=(a,b,c)=>{doc.setTextColor(...INK);doc.setFontSize(10.5);doc.text(a,40,y);if(b)doc.text(b,W-150,y,{align:'right'});if(c){doc.setTextColor(...MU);doc.text(c,W-40,y,{align:'right'})}y+=18};
+ H('Payments');row('Card',ccy(d.pay.Card||0),Math.round((d.pay.Card||0)/d.rev*100)+'%');row('Cash',ccy(d.pay.Cash||0),Math.round((d.pay.Cash||0)/d.rev*100)+'%');row('Delivery apps',ccy(d.delRev),d.del+' orders');y+=8;
+ H('Orders by channel');Object.entries(d.ch).sort((a,b)=>b[1]-a[1]).forEach(([c,n])=>{row(c,n+' orders');const bw=(W-80)*n/d.n;doc.setFillColor(...G);doc.roundedRect(40,y-12,bw,4,2,2,'F');y+=4});y+=8;
+ H('Top sellers');d.top.forEach(([n,v],i)=>row(`${i+1}.  ${n}`,v.q+' sold',ccy(v.r)));y+=8;
+ H('Needs attention');['3 items voided after payment on Till 2, under review','Lamb ran out at 8:12 pm, supplier order drafted for tomorrow',...(d.slow.length?['Not sold today: '+d.slow.join(', ')]:[]),`Waste logged: ${ccy(d.wc)} across ${d.wn} entries`].forEach(t=>{doc.setFillColor(...G);doc.circle(44,y-3.5,2,'F');doc.setTextColor(...INK);doc.setFontSize(10.5);doc.text(t,54,y);y+=18});y+=8;
+ H('Tomorrow');row('Forecast sales',ccy(d.fc));row('Expected peak',d.peak);
+ doc.setFillColor(...IV);doc.rect(0,812,W,30,'F');doc.setTextColor(...MU);doc.setFontSize(8.5);doc.text('Generated by Sufra AI · demo data',40,830);doc.text('sufra-pos-three.vercel.app',W-40,830,{align:'right'});
+ const name=`Sufra-summary-${new Date().toISOString().slice(0,10)}.pdf`;if(asFile)return new File([doc.output('blob')],name,{type:'application/pdf'});doc.save(name);toast('Report PDF downloaded');return null}
+async function nightAudio(txt){toast('Preparing the audio file…');try{
+  const m=await loadJs('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/mespeak.js','meSpeak');
+  if(!m.isVoiceLoaded('en/en-us'))await new Promise((r,j)=>m.loadVoice('https://cdn.jsdelivr.net/npm/mespeak@2.0.2/voices/en/en-us.json',ok=>ok?r():j()));
+  const buf=m.speak(txt,{rawdata:'array',speed:150,pitch:45,wordgap:1});if(!buf)throw 0;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([new Uint8Array(buf)],{type:'audio/wav'}));a.download=`Sufra-summary-${new Date().toISOString().slice(0,10)}.wav`;a.click();toast('Audio downloaded')}
+ catch(e){toast('Could not make the audio file here. Use Play, or share the PDF.')}}
+
+/* staff IDs on team cards and pickers */
+const _rt=renderTeam;renderTeam=function(){_rt.apply(this,arguments);document.querySelectorAll('#teamBody .tm').forEach(c=>{const st=STAFF[+c.dataset.i];if(!st)return;const h=c.querySelector('b,h3,strong');if(h&&!c.querySelector('.sid'))h.insertAdjacentHTML('afterend',`<span class="sid">${sid(st)}${CLOCK[st[0]]?' · <i class="on-txt">on shift</i>':''}</span>`)})};
+
+/* unknown face → register on the spot */
+function registerForm(desc){const roles=ROLES.filter(r=>r!=='Owner');
+ md.innerHTML=`<form class="rg" id="rgF"><span class="co-ic">${isvg('spark')}</span><h3>New face detected</h3><p class="mu sm">We don’t recognise this face. Register as a new team member? A manager must approve with their PIN.</p>
+ <label><span>Full name</span><input name="n" required maxlength="30" placeholder="e.g. Layla Hassan"></label>
+ <div class="ws-2"><label><span>Role</span><select name="r">${roles.map(r=>`<option>${r}</option>`).join('')}</select></label><label><span>Choose a 4-digit PIN</span><input name="p" required inputmode="numeric" pattern="\\d{4}" maxlength="4" placeholder="••••"></label></div>
+ <label><span>Manager PIN (approval)</span><input name="m" required inputmode="numeric" pattern="\\d{4}" maxlength="4" type="password" placeholder="Aisha or Omar"></label>
+ <p class="rg-id mu sm">Staff ID will be <b>SF-${String(101+STAFF.length)}</b>. Only a numeric face signature is stored.</p>
+ <div class="pl-acts"><button class="btn gh" type="button" id="rgNo">Not now</button><button class="btn co">Register &amp; clock in</button></div></form>`;ov.hidden=false;
+ $('rgNo').onclick=close;$('rgF').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),n=String(f.get('n')).trim(),mp=String(f.get('m'));
+  const mgr=STAFF.find(s=>['Owner','Manager'].includes(s[1])&&(s[4]||'1234')===mp);if(!mgr){toast('Manager PIN not recognised');return}
+  if(STAFF.some(s=>s[0].toLowerCase()===n.toLowerCase())){toast('Someone with that name already exists');return}
+  const st=[n,f.get('r'),'#9A161F','',String(f.get('p')),'',[]];STAFF.push(st);sid(st);saveTeam();FACES[n]=desc.map(x=>+x.toFixed(5));saveFaces();
+  renderStaffPicker();who=st;close();toast(`${n} registered as ${st[7]}, approved by ${mgr[0]}`);PMODE='in';pinOk()}}
+faceSignIn=async function(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('This browser cannot open the camera');return}
+ const names=Object.keys(FACES).filter(n=>STAFF.some(s=>s[0]===n));const S=faceSheet(PMODE==='out'?'Clock out with Face ID':'Clock in with Face ID','Look at the camera and turn your head slightly.');
+ try{await S.start();S.say('Scanning…');const {got,turn}=await faceFrames(S,6,n=>S.prog(n/6));if(!S.alive())return;
+  const avg=got[0].map((_,k)=>got.reduce((s,g)=>s+g[k],0)/got.length);let best=null,bd=9;names.forEach(n=>{const d=d128(avg,FACES[n]);if(d<bd){bd=d;best=n}});
+  if(turn<.04){S.say('Please turn your head slightly so we know it is really you.','bad');return}
+  if(!best||bd>.5){S.say('Face not recognised.','bad');const a=md.querySelector('.fid-acts');a.innerHTML=`<button class="btn gh" data-fid="cancel">Use PIN</button><button class="btn co" id="fidReg">Register new staff</button>`;
+   a.querySelector('[data-fid=cancel]').onclick=()=>{S.stop();close()};$('fidReg').onclick=()=>{S.stop();registerForm(avg)};return}
+  who=STAFF.find(s=>s[0]===best);S.ok();S.say(`${PMODE==='out'?'Goodbye':'Welcome'}, ${best} (${sid(who)}).`,'ok');setTimeout(()=>{S.stop();close();pinOk()},1100)}
+ catch(e){S.say(e&&e.name==='NotAllowedError'?'Camera permission was blocked. Allow the camera, or use your PIN.':'Face models could not load. Use your PIN instead.','bad')}};
+$('faceBtn').onclick=()=>faceSignIn();
+
 /* kitchen insights */
 let kRange='today';
 function renderKins(){const m={today:1,week:6.4,month:27}[kRange];const top=[['Mixed Grill',124],['Chicken Machboos',102],['Chicken Shawarma',96],['Lamb Mandi',81],['Kunafa',74],['Hummus',66]];
@@ -1969,5 +2061,22 @@ button.rp-bar{cursor:pointer}.rp-bar small{grid-column:2/-1;margin-top:-4px}.rp-
 .rd{flex:none;padding:5px 12px 5px 5px!important;border-radius:99px!important;gap:8px!important}
 .rd .av{width:28px!important;height:28px!important}.rd-t b{font-size:13px!important}.rd-t small{font-size:11px!important}
 .tk-l{min-height:130px}
+
+/* v16 summary sheet */
+.ns{display:grid;gap:14px;width:min(560px,86vw);max-height:84svh;overflow:auto}
+.ns-h{display:flex;gap:12px;align-items:center}.ns-h div{display:grid}.ns-av{width:44px;height:44px;border-radius:50%;background:#2B1416;color:#F4EFEA;display:grid;place-items:center}.ns-av svg{width:18px}
+.ns-vn{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--bg);box-shadow:var(--neo-in)}
+.ns-play{width:44px;height:44px;border-radius:50%;background:var(--co);color:#F4EFEA;display:grid;place-items:center;flex:none;box-shadow:0 6px 14px #9A161F55}.ns-play svg{width:18px;height:18px}
+.ns-wv{flex:1;display:flex;align-items:center;gap:3px;height:32px;overflow:hidden}.ns-wv i{flex:1;max-width:4px;border-radius:2px;background:#9A161F44;transition:background .2s}.ns-wv i.on{background:#9A161F}
+.ns-date{margin:0;color:var(--mu);font-size:12.5px}
+.ns-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 4px}.ns-k div{padding:10px;border-radius:14px;background:var(--bg);box-shadow:var(--neo-s);display:grid;gap:2px}.ns-k small{color:var(--mu);font-size:11.5px}.ns-k b{font-size:15px}.ns-k .dl{justify-self:start}
+.ns-body h4{margin:12px 0 4px;font-size:13px;color:var(--co);text-transform:uppercase;letter-spacing:.05em}.ns-body p,.ns-body li{margin:0;font-size:14px;line-height:1.55}.ns-body ol,.ns-body ul{margin:0;padding-inline-start:20px}
+.ns-acts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.ns-acts .btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:0 10px;font-size:13.5px}.ns-acts svg{width:16px;height:16px}
+.ns-wa{background:#1F9D5B!important;color:#fff!important}
+.sid{display:inline-block;font-size:11.5px;font-weight:600;color:var(--co);background:var(--co2);padding:2px 8px;border-radius:99px;margin-top:3px}.sid i{font-style:normal}
+.rg{display:grid;gap:10px;width:min(420px,84vw)}.rg h3,.rg p{margin:0}.rg .co-ic{justify-self:center}.rg h3{text-align:center}
+.rg label{display:grid;gap:4px}.rg label>span{font-size:12px;color:var(--mu);font-weight:500}.rg input,.rg select{padding:10px 12px!important;min-height:0!important;border-radius:12px!important;width:100%}
+.fid-acts{display:flex;gap:8px;justify-content:center}
+@media(max-width:560px){.ns-k{grid-template-columns:repeat(2,1fr)}.ns-acts{grid-template-columns:1fr 1fr}.ns-wa{grid-column:1/-1}}
 </style>
 </body></html>

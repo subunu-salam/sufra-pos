@@ -908,7 +908,7 @@ function renderRider(){let box=$('riderRow');if(!box){box=document.createElement
  if(rider&&!rs.some(r=>r[0]===rider))rider=null;
  box.innerHTML=`<div class="rd-h"><span>Delivered by</span><button data-goto="team" class="rd-add">${isvg('spark')}Add rider</button></div><div class="rd-list">${rs.map(r=>{const st=RIDER_STATE[r[0]]||'Available',busy=st!=='Available';return `<button class="rd" data-rider="${esc(r[0])}" aria-pressed="${rider===r[0]}"><span class="av">${avHtml(r)}</span><span class="rd-t"><b>${esc(r[0])}</b><small class="${busy?'busy':''}">${busy?'On a trip':'Free'}</small></span></button>`}).join('')||'<p class="mu sm">No riders yet. Add one in Setup › Team.</p>'}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rider]');if(!b)return;rider=b.dataset.rider;renderRider();toast(`${rider} will deliver order #${ono}`)});
-const _renderPOS=renderPOS;renderPOS=function(){_renderPOS.apply(this,arguments);renderRider()};
+const _renderPOS=renderPOS;renderPOS=function(){const r=_renderPOS.apply(this,arguments);renderRider();return r};
 
 /* ---------- waste management (Premium) ---------- */
 const WR=['Spoilage','Over-prep','Returned by guest','Expired','Burnt or dropped'],WH=['Staff meal','Donate','Compost','Discard'];
@@ -1215,6 +1215,24 @@ faceSignIn=async function(){if(!navigator.mediaDevices||!navigator.mediaDevices.
   who=STAFF.find(s=>s[0]===best);S.ok();S.say(`${PMODE==='out'?'Goodbye':'Welcome'}, ${best} (${sid(who)}).`,'ok');setTimeout(()=>{S.stop();close();pinOk()},1100)}
  catch(e){S.say(e&&e.name==='NotAllowedError'?'Camera permission was blocked. Allow the camera, or use your PIN.':'Face models could not load. Use your PIN instead.','bad')}};
 $('faceBtn').onclick=()=>faceSignIn();
+
+
+ORD.forEach(o=>{if(!isFinite(o.tot))o.tot=+(o.its.reduce((a,i)=>a+(+i.p||0)*(+i.q||1),0)*1.05).toFixed(2)});try{renderOrders()}catch(e){}
+/* ===== v17: cloud database sync (Upstash Redis via /api/store) ===== */
+const CLOUD={on:false,at:0,dirty:{},t:null};
+const isSufra=k=>/^sufra[-a-z0-9]{0,40}$/.test(k)&&!['sufra-rf','sufra-rv','sufra-sync-at'].includes(k);
+const _set=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&CLOUD.on&&isSufra(k)){CLOUD.dirty[k]=String(v);clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudPush,700)}};
+async function cloudPush(){const data=CLOUD.dirty;CLOUD.dirty={};if(!Object.keys(data).length)return;
+ try{const r=await fetch('/api/store',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})});const j=await r.json();if(j.at){_set.call(localStorage,'sufra-sync-at',String(j.at));cloudBadge('Saved to cloud')}else throw 0}
+ catch(e){Object.assign(CLOUD.dirty,data);cloudBadge('Saved on this device · will retry');setTimeout(cloudPush,8000)}}
+function cloudBadge(t){let b=$('cloudB');if(!b){b=document.createElement('span');b.id='cloudB';b.className='cloud-b';document.body.appendChild(b)}b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),2200)}
+(async()=>{if(location.protocol==='file:')return;try{const r=await fetch('/api/store',{cache:'no-store'});const j=await r.json();if(!j.configured||j.error)return;CLOUD.on=true;
+ const keys=Object.keys(j.data||{}),local=+(localStorage.getItem('sufra-sync-at')||0);
+ if(!keys.length){try{save()}catch(e){}saveTeam();saveFaces();saveWaste();saveClock();LS.set('sufra-plan',PLAN);
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSufra(k))CLOUD.dirty[k]=localStorage.getItem(k)}await cloudPush();toast('Database connected · demo data saved to the cloud');return}
+ if(j.at>local){keys.forEach(k=>_set.call(localStorage,k,j.data[k]));_set.call(localStorage,'sufra-sync-at',String(j.at));if(!sessionStorage.getItem('sufra-hydrated')){sessionStorage.setItem('sufra-hydrated','1');location.reload()}}
+ else cloudBadge('Cloud database connected')}catch(e){}})();
 
 /* kitchen insights */
 let kRange='today';
@@ -2078,5 +2096,6 @@ button.rp-bar{cursor:pointer}.rp-bar small{grid-column:2/-1;margin-top:-4px}.rp-
 .rg label{display:grid;gap:4px}.rg label>span{font-size:12px;color:var(--mu);font-weight:500}.rg input,.rg select{padding:10px 12px!important;min-height:0!important;border-radius:12px!important;width:100%}
 .fid-acts{display:flex;gap:8px;justify-content:center}
 @media(max-width:560px){.ns-k{grid-template-columns:repeat(2,1fr)}.ns-acts{grid-template-columns:1fr 1fr}.ns-wa{grid-column:1/-1}}
+.cloud-b{position:fixed;right:16px;bottom:16px;z-index:90;padding:7px 12px;border-radius:99px;background:#2B1416;color:#F4EFEA;font-size:12px;font-weight:600;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}.cloud-b.on{opacity:.92;transform:none}
 </style>
 </body></html>

@@ -1,6 +1,6 @@
 // Sufra cloud store: saves the showcase's data (orders, menu, team, faces, waste, shifts, plan).
 // MongoDB when MONGODB_URI is set, otherwise Upstash Redis / Vercel KV.
-import { backend } from '@/lib/store';
+import { backend } from '@/lib/sufra-db';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';

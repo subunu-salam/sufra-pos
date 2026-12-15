@@ -1267,7 +1267,7 @@ answer=async function(q){const u=log(esc(q),'u');u&&u.classList.add('ai-in');con
  let html,tag;
  if(AIP){try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,history:AIH,context:aiContext()})});const j=await r.json();
    if(j.text){html=md3(j.text);tag=`Live AI · ${j.provider}`;AIH.push({role:'user',text:q},{role:'assistant',text:j.text})}else throw new Error(j.error||'no answer')}
-  catch(e){html=local();tag='Built-in answer · live AI unavailable'}}
+  catch(e){html=local();tag='Built-in answer · live AI unavailable'+(e&&e.message?' ('+esc(String(e.message).slice(0,80))+')':'')}}
  else{await new Promise(r=>setTimeout(r,650));html=local();tag='Built-in answer'}
  t.innerHTML=`<div class="ai-a">${html}</div><span class="ai-tag">${tag}</span>`;t.classList.remove('ai-in');void t.offsetWidth;t.classList.add('ai-in');const L=$('log');L.scrollTo({top:L.scrollHeight,behavior:'smooth'})};
 $('log').innerHTML='';aiWelcome();aiHead();
@@ -1275,6 +1275,34 @@ $('sug').innerHTML=QA.map((x,i)=>`<button style="--d:${i*60}ms">${x[0]}</button>
 (()=>{const c=$('send');c.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;c.setAttribute('aria-label','Ask')})();
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('#sug button');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-14+'deg');b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*14+'deg')});
 document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('#sug button');if(b){b.style.removeProperty('--rx');b.style.removeProperty('--ry')}});
+
+/* ===== v19: voice search in chat + living background ===== */
+(()=>{const chat=document.querySelector('#v-ai .chat'),cmp=document.querySelector('#v-ai .cmp');
+ const bg=document.createElement('div');bg.className='ai-bg';bg.innerHTML='<i></i><i></i><i></i>';chat.prepend(bg);
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const mic=document.createElement('button');mic.type='button';mic.className='ai-mic';mic.id='aiMic';mic.setAttribute('aria-label','Ask by voice');
+ mic.innerHTML='<span class="ai-ring"></span><span class="ai-ring"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
+ cmp.insertBefore(mic,$('send'));
+ const bar=document.createElement('div');bar.className='ai-vbar';bar.hidden=true;
+ bar.innerHTML='<span class="ai-eq">'+'<i></i>'.repeat(5)+'</span><span id="aiHeard">Listening…</span><select id="aiVLang" aria-label="Voice language"><option value="en-AE">English</option><option value="ar-AE">العربية</option><option value="hi-IN">हिन्दी</option></select><button type="button" id="aiVStop">Stop</button><button type="button" id="aiVCancel" aria-label="Cancel">'+isvg('x')+'</button>';
+ cmp.before(bar);
+ const state=s=>{chat.dataset.state=s||''};let rec=null,cancel=false;
+ const stop=()=>{try{rec&&rec.stop()}catch(e){}};
+ const start=()=>{if(!R){toast('Voice search needs Chrome, Edge or Safari');return}if(rec)return stop();
+  cancel=false;rec=new R();rec.lang=$('aiVLang').value;rec.interimResults=true;rec.continuous=false;let fin='';
+  rec.onstart=()=>{mic.classList.add('on');bar.hidden=false;$('aiHeard').textContent='Listening…';state('listening')};
+  rec.onresult=e=>{let t='';for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=t}$('aiHeard').textContent=t||'Listening…';$('ask').value=t};
+  rec.onerror=e=>{if(e.error==='not-allowed')toast('Allow the microphone to ask by voice');else if(e.error==='no-speech')toast('Didn’t catch that. Try again.')};
+  rec.onend=()=>{mic.classList.remove('on');bar.hidden=true;state('');rec=null;const q=(fin||$('ask').value).trim();if(!cancel&&q){$('ask').value='';answer(q)}};
+  try{rec.start()}catch(e){rec=null}};
+ mic.onclick=start;$('aiVStop').onclick=stop;$('aiVCancel').onclick=()=>{cancel=true;$('ask').value='';stop()};
+ try{$('aiVLang').value=({en:'en-AE',ar:'ar-AE',hi:'hi-IN'})[$('callLang').value]||'en-AE'}catch(e){}
+ $('callLang').addEventListener('change',()=>{$('aiVLang').value=({en:'en-AE',ar:'ar-AE',hi:'hi-IN'})[$('callLang').value]});
+ const _ans=answer;answer=async function(q){state('thinking');try{await _ans.apply(this,arguments)}finally{state('answered');setTimeout(()=>{if(chat.dataset.state==='answered')state('')},1600)}};
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='m'&&cv==='ai'){e.preventDefault();start()}});
+})();
+/* end stale shifts (left clocked in for more than 16 hours) */
+Object.entries(CLOCK).forEach(([n,t])=>{if(Date.now()-t>16*36e5)delete CLOCK[n]});saveClock();
 
 /* kitchen insights */
 let kRange='today';
@@ -2204,5 +2232,39 @@ button.rp-bar{cursor:pointer}.rp-bar small{grid-column:2/-1;margin-top:-4px}.rp-
 #v-ai .cmp:focus-within{box-shadow:0 0 0 3px var(--co2)}
 #v-ai .cmp .f{background:transparent!important;border:0!important;box-shadow:none!important;padding:10px 12px!important;color:var(--ink)}
 #v-ai #send{width:46px;height:46px;padding:0;border-radius:14px;display:grid;place-items:center}#v-ai #send svg{width:20px;height:20px}
+
+/* v19 voice + background */
+#v-ai .chat>*{position:relative;z-index:1}
+.ai-bg{position:absolute!important;inset:0;z-index:0!important;overflow:hidden;pointer-events:none}
+.ai-bg i{position:absolute;width:46%;aspect-ratio:1;border-radius:50%;filter:blur(60px);opacity:.38;transition:opacity .8s,background 1s,transform 1.2s}
+.ai-bg i:nth-child(1){background:#E7B9BC;top:-18%;left:-10%;animation:b1 18s ease-in-out infinite}
+.ai-bg i:nth-child(2){background:#F3D9C4;bottom:-22%;right:-8%;animation:b2 22s ease-in-out infinite}
+.ai-bg i:nth-child(3){background:#D9C9E3;top:30%;left:40%;width:30%;animation:b3 26s ease-in-out infinite}
+@keyframes b1{50%{transform:translate(30%,25%) scale(1.15)}}@keyframes b2{50%{transform:translate(-35%,-20%) scale(1.2)}}@keyframes b3{50%{transform:translate(-40%,30%) scale(.85)}}
+:root[data-theme=dark] .ai-bg i{opacity:.16}
+#v-ai .chat[data-state=thinking] .ai-bg i{opacity:.6;animation-duration:5s,6s,7s}
+#v-ai .chat[data-state=thinking] .ai-bg i:nth-child(3){background:#C2474F}
+#v-ai .chat[data-state=listening] .ai-bg i{opacity:.45;animation-duration:3s,4s,5s}
+#v-ai .chat[data-state=listening] .ai-bg i:nth-child(1),#v-ai .chat[data-state=listening] .ai-bg i:nth-child(2){background:#C2474F}
+#v-ai .chat[data-state=answered] .ai-bg i{opacity:.5}
+#v-ai .msg.a{background:color-mix(in srgb,var(--p2) 82%,transparent)!important;backdrop-filter:blur(10px)}
+#v-ai .cmp .f:focus{outline:none!important;box-shadow:none!important;border:0!important}
+.ai-mic{position:relative;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--co);background:var(--p1);box-shadow:var(--neo-s,0 2px 6px #0001);transition:background .2s,color .2s,transform .15s}
+.ai-mic:hover{transform:translateY(-1px)}.ai-mic svg{width:20px;height:20px;position:relative;z-index:1}
+.ai-mic.on{background:var(--co);color:#fff}
+.ai-ring{position:absolute;inset:0;border-radius:14px;border:2px solid var(--co);opacity:0}
+.ai-mic.on .ai-ring{animation:ring 1.6s ease-out infinite}.ai-mic.on .ai-ring+.ai-ring{animation-delay:.8s}
+@keyframes ring{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
+.ai-vbar{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#9A161F,#C2474F);color:#fff;font-size:14px;animation:msgIn .4s both}
+.ai-vbar #aiHeard{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ai-vbar select{background:#ffffff26!important;color:#fff!important;border:1px solid #ffffff40!important;box-shadow:none!important;min-height:0!important;width:auto!important;border-radius:10px;padding:5px 8px;font:inherit;font-size:12.5px}.ai-vbar option{color:#2B1416}
+.ai-vbar button{height:32px;padding:0 12px;border-radius:10px;background:#fff;color:#9A161F;font-weight:700;font-size:13px}
+.ai-vbar #aiVCancel{width:32px;padding:0;display:grid;place-items:center;background:#ffffff26;color:#fff}.ai-vbar #aiVCancel svg{width:14px;height:14px}
+.ai-eq{display:flex;gap:3px;align-items:center;height:20px}.ai-eq i{width:3px;border-radius:2px;background:#fff;animation:eq .9s ease-in-out infinite}
+.ai-eq i:nth-child(2){animation-delay:.1s}.ai-eq i:nth-child(3){animation-delay:.25s}.ai-eq i:nth-child(4){animation-delay:.15s}.ai-eq i:nth-child(5){animation-delay:.3s}
+@keyframes eq{0%,100%{height:5px}50%{height:18px}}
+@media(prefers-reduced-motion:reduce){.ai-bg i,.ai-eq i,.ai-mic.on .ai-ring{animation:none}}
+@media(max-width:560px){.ai-vbar select{display:none}#v-ai .sug{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#v-ai .sug button{flex:none}#v-ai .sug::-webkit-scrollbar{display:none}}
+@media(max-width:900px){#v-ai{padding-bottom:96px}#v-ai .chat{min-height:calc(100svh - 230px)}}
 </style>
 </body></html>

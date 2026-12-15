@@ -70,12 +70,14 @@ async function gemini(system: string, turns: Turn[]) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
       contents: turns.map((t) => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
-      generationConfig: { temperature: 0.2, maxOutputTokens: 700 },
+      generationConfig: { temperature: 0.2, maxOutputTokens: 4096 },
     }),
   });
   const j = await r.json();
   if (!r.ok) throw new Error(j?.error?.message || `Gemini ${r.status}`);
-  const text = (j.candidates?.[0]?.content?.parts || []).map((p: { text?: string }) => p.text || '').join('').trim();
+  const parts = (j.candidates?.[0]?.content?.parts || []) as { text?: string; thought?: boolean }[];
+  const text = parts.filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
+  if (!text) throw new Error(`Gemini ${model} gave no text (${j.candidates?.[0]?.finishReason || j.promptFeedback?.blockReason || 'unknown'})`);
   return { text, model, provider: 'Gemini' };
 }
 
@@ -100,7 +102,7 @@ const chain = () =>
 
 export async function GET() {
   const p = GEMINI ? 'Gemini' : GROQ ? 'Groq' : ANTHROPIC ? 'Claude' : null;
-  return Response.json({ configured: !!p, provider: p });
+  return Response.json({ configured: !!p, provider: p, model: GEMINI ? await geminiModel().catch(() => null) : null });
 }
 
 export async function POST(req: Request) {
@@ -124,6 +126,7 @@ export async function POST(req: Request) {
         if (out.text) return Response.json({ configured: true, ...out });
       } catch (e) {
         last = String(e instanceof Error ? e.message : e);
+        console.error('[sufra-ai]', last);
       }
     }
     return Response.json({ configured: true, error: last || 'no answer' }, { status: 502 });

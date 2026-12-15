@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 // Builds a compact, privacy-safe summary of the restaurant's saved data (MongoDB / Redis)
 // for Sufra AI. PINs, emails and face signatures are never included.
 import { backend } from '@/lib/sufra-db';

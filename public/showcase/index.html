@@ -1272,7 +1272,7 @@ answer=async function(q){const u=log(esc(q),'u');u&&u.classList.add('ai-in');con
  else{await new Promise(r=>setTimeout(r,650));html=local();tag='Built-in answer'}
  t.innerHTML=`<div class="ai-a">${html}</div><span class="ai-tag">${tag}</span>`;t.classList.remove('ai-in');void t.offsetWidth;t.classList.add('ai-in');const L=$('log');L.scrollTo({top:L.scrollHeight,behavior:'smooth'})};
 $('log').innerHTML='';aiWelcome();aiHead();
-$('sug').innerHTML=QA.map((x,i)=>`<button style="--d:${i*60}ms">${x[0]}</button>`).join('');
+$('sug').innerHTML=[...QA.map(x=>x[0]),'Who was late this week?','Who is on shift right now?','Any voids or refunds today?','Which stock runs out first?'].map((x,i)=>`<button style="--d:${i*60}ms">${x}</button>`).join('');
 (()=>{const c=$('send');c.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;c.setAttribute('aria-label','Ask')})();
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('#sug button');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--rx',((e.clientY-r.top)/r.height-.5)*-14+'deg');b.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*14+'deg')});
 document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('#sug button');if(b){b.style.removeProperty('--rx');b.style.removeProperty('--ry')}});

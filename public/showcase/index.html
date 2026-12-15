@@ -1223,9 +1223,11 @@ ORD.forEach(o=>{if(!isFinite(o.tot))o.tot=+(o.its.reduce((a,i)=>a+(+i.p||0)*(+i.
 const CLOUD={on:false,at:0,dirty:{},t:null};
 const isSufra=k=>/^sufra[-a-z0-9]{0,40}$/.test(k)&&!['sufra-rf','sufra-rv','sufra-sync-at'].includes(k);
 const _set=Storage.prototype.setItem;
-Storage.prototype.setItem=function(k,v){_set.call(this,k,v);if(this===localStorage&&CLOUD.on&&isSufra(k)){CLOUD.dirty[k]=String(v);clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudPush,700)}};
+CLOUD.last={};CLOUD.shown=0;
+Storage.prototype.setItem=function(k,v){const prev=this===localStorage?this.getItem(k):null;_set.call(this,k,v);if(this===localStorage&&CLOUD.on&&isSufra(k)&&String(v)!==prev&&String(v)!==CLOUD.last[k]){CLOUD.dirty[k]=String(v);if(k==='sufra-pos-v1'){if(!CLOUD.tp)CLOUD.tp=setTimeout(()=>{CLOUD.tp=null;cloudPush()},30000)}else{clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudPush,2500)}}};
+window.addEventListener('pagehide',()=>{if(Object.keys(CLOUD.dirty).length)try{navigator.sendBeacon&&fetch('/api/store',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({data:CLOUD.dirty})})}catch(e){}});
 async function cloudPush(){const data=CLOUD.dirty;CLOUD.dirty={};if(!Object.keys(data).length)return;
- try{const r=await fetch('/api/store',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})});const j=await r.json();if(j.at){_set.call(localStorage,'sufra-sync-at',String(j.at));cloudBadge('Saved to cloud')}else throw 0}
+ try{const r=await fetch('/api/store',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})});const j=await r.json();if(j.at){Object.assign(CLOUD.last,data);_set.call(localStorage,'sufra-sync-at',String(j.at));if(Date.now()-CLOUD.shown>60000){CLOUD.shown=Date.now();cloudBadge('Saved to cloud')}}else throw 0}
  catch(e){Object.assign(CLOUD.dirty,data);cloudBadge('Saved on this device · will retry');setTimeout(cloudPush,8000)}}
 function cloudBadge(t){let b=$('cloudB');if(!b){b=document.createElement('span');b.id='cloudB';b.className='cloud-b';document.body.appendChild(b)}b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),2200)}
 (async()=>{if(location.protocol==='file:')return;try{const r=await fetch('/api/store',{cache:'no-store'});const j=await r.json();if(!j.configured||j.error)return;CLOUD.on=true;

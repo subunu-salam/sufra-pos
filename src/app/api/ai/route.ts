@@ -1,12 +1,15 @@
 // Sufra AI: answers owner questions from the live restaurant data the app sends.
-// Uses Claude when ANTHROPIC_API_KEY is set, otherwise Gemini when GEMINI_API_KEY is set.
-// AI_MODEL overrides the default model of whichever provider is used.
+// Free providers first: Gemini (GEMINI_API_KEY), then Groq (GROQ_API_KEY). Claude (ANTHROPIC_API_KEY) is an optional paid extra.
+// If one provider fails or hits its free limit, the next configured one answers.
+// AI_MODEL / GROQ_MODEL override the default models.
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const ANTHROPIC = process.env.ANTHROPIC_API_KEY || '';
 const GEMINI = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
 const MODEL = process.env.AI_MODEL || '';
+const GROQ = process.env.GROQ_API_KEY || '';
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
 type Turn = { role: 'user' | 'assistant'; text: string };
 
@@ -38,8 +41,29 @@ async function claude(system: string, turns: Turn[]) {
   return { text: (j.content || []).map((c: { text?: string }) => c.text || '').join('').trim(), model: j.model || MODEL, provider: 'Claude' };
 }
 
+// Google retires Gemini versions often, so pick the newest stable Flash model this key can use.
+let gModel = '';
+async function geminiModel() {
+  if (MODEL) return MODEL;
+  if (gModel) return gModel;
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': GEMINI } });
+    const j = await r.json();
+    const names: string[] = (j.models || [])
+      .filter((m: { supportedGenerationMethods?: string[] }) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m: { name: string }) => m.name.replace('models/', ''))
+      .filter((n: string) => /^gemini-[\d.]+-flash$/.test(n));
+    const ver = (n: string) => parseFloat(n.split('-')[1]) || 0;
+    names.sort((a, b) => ver(b) - ver(a));
+    gModel = names[0] || 'gemini-flash-latest';
+  } catch {
+    gModel = 'gemini-flash-latest';
+  }
+  return gModel;
+}
+
 async function gemini(system: string, turns: Turn[]) {
-  const model = MODEL || 'gemini-2.5-flash';
+  const model = await geminiModel();
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': GEMINI },
@@ -55,12 +79,32 @@ async function gemini(system: string, turns: Turn[]) {
   return { text, model, provider: 'Gemini' };
 }
 
+async function groq(system: string, turns: Turn[]) {
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${GROQ}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      temperature: 0.2,
+      max_tokens: 700,
+      messages: [{ role: 'system', content: system }, ...turns.map((t) => ({ role: t.role, content: t.text }))],
+    }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j?.error?.message || `Groq ${r.status}`);
+  return { text: String(j.choices?.[0]?.message?.content || '').trim(), model: GROQ_MODEL, provider: 'Groq' };
+}
+
+const chain = () =>
+  [GEMINI && gemini, GROQ && groq, ANTHROPIC && claude].filter(Boolean) as ((s: string, t: Turn[]) => Promise<{ text: string; model: string; provider: string }>)[];
+
 export async function GET() {
-  return Response.json({ configured: !!(ANTHROPIC || GEMINI), provider: ANTHROPIC ? 'Claude' : GEMINI ? 'Gemini' : null });
+  const p = GEMINI ? 'Gemini' : GROQ ? 'Groq' : ANTHROPIC ? 'Claude' : null;
+  return Response.json({ configured: !!p, provider: p });
 }
 
 export async function POST(req: Request) {
-  if (!ANTHROPIC && !GEMINI) return Response.json({ configured: false }, { status: 503 });
+  if (!chain().length) return Response.json({ configured: false }, { status: 503 });
   try {
     const b = await req.json();
     const q = String(b?.question || '').slice(0, 600).trim();
@@ -73,8 +117,16 @@ export async function POST(req: Request) {
     while (hist.length && hist[0].role !== 'user') hist.shift();
     const turns: Turn[] = [...hist, { role: 'user', text: q }];
     const system = `${SYSTEM}\n\nToday is ${new Date().toDateString()}.\n<data>${ctx}</data>`;
-    const out = ANTHROPIC ? await claude(system, turns) : await gemini(system, turns);
-    return Response.json({ configured: true, ...out });
+    let last = '';
+    for (const call of chain()) {
+      try {
+        const out = await call(system, turns);
+        if (out.text) return Response.json({ configured: true, ...out });
+      } catch (e) {
+        last = String(e instanceof Error ? e.message : e);
+      }
+    }
+    return Response.json({ configured: true, error: last || 'no answer' }, { status: 502 });
   } catch (e) {
     return Response.json({ configured: true, error: String(e instanceof Error ? e.message : e) }, { status: 502 });
   }

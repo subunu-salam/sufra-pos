@@ -1492,16 +1492,16 @@ function billHtml(L,src,no,opt={}){const s=L.reduce((a,l)=>a+(l.p+(l.e||0))*l.q,
 function sendKOT(){if(!lines.length)return toast('Add items first');
  if(mode==='Dine-in'){const t=CTX?CTX.t:'T'+String(table).replace(/\D/g,'');const tab=TABS[t]=TABS[t]||{ono,lines:[],opened:Date.now(),captain:who[0],guests:(TB.find(x=>x[0]===t)||[])[4]||2,bill:null};
   const L=lines.map(l=>({...l,sent:Date.now()}));tab.lines.push(...L);tab.bill=null;const tb=TB.find(x=>x[0]===t);if(tb)tb[3]='busy';
-  KDS.unshift({no:tab.ono,src:t,t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});
-  saveTabs();audit('Order',`KOT for ${t.replace('T','Table ')} (#${tab.ono}): ${L.map(l=>l.q+'× '+l.n).join(', ')}`);const html=kotHtml(L,t.replace('T','Table '),tab.ono);lines=[];renderPOS();renderKDS();renderTables();save();showTicket(html,'Sent to kitchen');return}
+  kdsAdd({no:tab.ono,src:t,t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});
+  saveTabs();audit('Order',`KOT for ${t.replace('T','Table ')} (#${tab.ono}): ${L.map(l=>l.q+'× '+l.n).join(', ')}`);const html=kotHtml(L,t.replace('T','Table '),tab.ono);lines=[];renderPOS();renderKDS();renderTables();save();kotShow(html,'Sent to kitchen');return}
  if(mode==='Delivery'){const c=DCUST;if(!c.ph||c.ph.length<9||!c.name.trim()||!c.addr.trim()){toast('Add phone, name and address for delivery');const p=$('cuPh');p&&p.focus();return}
   CUST[c.ph]={name:c.name.trim(),addr:c.addr.trim(),orders:((CUST[c.ph]||{}).orders||0)+1};saveCust();
   const L=lines.slice(),s=L.reduce((a,l)=>a+(l.p+(l.e||0))*l.q,0),d={id:'D-'+(2040+DLV.length+3),ono,ph:c.ph,name:c.name.trim(),addr:c.addr.trim(),lines:L,tot:+(s*1.05).toFixed(2),st:'kitchen',t:Date.now(),rider:null,pay:'Cash on delivery'};DLV.unshift(d);saveDlv();
-  KDS.unshift({no:ono,src:'Delivery · '+d.name.split(' ')[0],t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});
+  kdsAdd({no:ono,src:'Delivery · '+d.name.split(' ')[0],t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});
   audit('Order',`Delivery ${d.id} (#${ono}) for ${d.name} sent to kitchen`);const html=kotHtml(L,'DELIVERY · '+d.id,ono,`<div class="tk-cust"><b>${esc(d.name)}</b><span>${esc(d.ph)}</span><span>${esc(d.addr)}</span></div><hr>`);
-  lines=[];ono++;DCUST={ph:'',name:'',addr:''};_setMode();renderPOS();renderKDS();save();showTicket(html,'Sent to kitchen · rider assigned when ready');return}
+  lines=[];ono++;DCUST={ph:'',name:'',addr:''};_setMode();renderPOS();renderKDS();save();kotShow(html,'Sent to kitchen · rider assigned when ready');return}
  /* takeaway */
- KDS.unshift({no:ono,src:'Takeaway',t:0,items:lines.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});renderKDS();showTicket(kotHtml(lines,'Takeaway',ono),'Sent to kitchen')}
+ kdsAdd({no:ono,src:'Takeaway',t:0,items:lines.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});renderKDS();kotShow(kotHtml(lines,'Takeaway',ono),'Sent to kitchen')}
 function printBill(t){const tab=TABS[t];if(!tab||!tab.lines.length)return toast('Nothing to bill yet');if(lines.length){toast('Send the new items to the kitchen first');return}
  tab.bill=Date.now();const tb=TB.find(x=>x[0]===t);if(tb)tb[3]='bill';saveTabs();audit('Order',`Bill printed for ${t.replace('T','Table ')} (#${tab.ono})`);
  const {html}=billHtml(tab.lines,t.replace('T','Table '),tab.ono,{svc:1,disc});renderPOS();renderTables();save();showTicket(html,'Bill printed')}
@@ -1519,7 +1519,7 @@ function chargeTable(t){const tab=TABS[t];if(!tab)return;if(lines.length)return 
  payFlow(tab.lines,T,{src:t.replace('T','Table '),no:tab.ono,ch:'Dine-in · '+t},label=>{const {html}=billHtml(tab.lines,t.replace('T','Table '),tab.ono,{svc:1,disc,paid:label});delete TABS[t];saveTabs();const tb=TB.find(x=>x[0]===t);if(tb)tb[3]='free';disc=0;if(CTX&&CTX.t===t)CTX=null;
   renderPOS();renderOrders();renderTables();save();showTicket(html,'Paid · table closed',()=>{if(cv==='pos'&&app==='waiter')go('tables')})})}
 function chargeWalkin(){if(!lines.length)return toast('Add items first');const L=lines.slice(),T=renderPOS();
- payFlow(L,T,{src:mode,no:ono,ch:mode},label=>{const {html}=billHtml(L,mode,ono,{paid:label});KDS.unshift({no:ono,src:mode,t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});lines=[];disc=0;ono++;renderPOS();renderOrders();renderKDS();save();showTicket(html,'Paid · sent to kitchen')})}
+ payFlow(L,T,{src:mode,no:ono,ch:mode},label=>{const {html}=billHtml(L,mode,ono,{paid:label});kdsAdd({no:ono,src:mode,t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});lines=[];disc=0;ono++;renderPOS();renderOrders();renderKDS();save();showTicket(html,'Paid · sent to kitchen')})}
 $('payBtn').onclick=()=>{const a=$('payBtn').dataset.act;if(a==='kot'||a==='dkot')return sendKOT();if(a==='bill')return printBill(CTX?CTX.t:'T'+String(table).replace(/\D/g,''));if(a==='charge'){if(mode==='Dine-in')return chargeTable(CTX?CTX.t:'T'+String(table).replace(/\D/g,''));return chargeWalkin()}};
 $('aKot').onclick=()=>{if(mode==='Dine-in')return printBill(CTX?CTX.t:'T'+String(table).replace(/\D/g,''));sendKOT()};
 /* ---------- tables: tap a table to open its order; scan a bill to settle ---------- */
@@ -1681,8 +1681,50 @@ function dishForm(i){const it=i!=null?ITEMS[i]:{n:'',ar:'',cat:cat||'Grills',p:0
 (()=>{const f=$('mmAdd');if(f){f.style.display='none';const b=document.createElement('button');b.className='btn co df-add';b.innerHTML=isvg('spark')+'Add dish';b.type='button';b.onclick=()=>dishForm(null);f.before(b)}})();
 const _rmm=renderMenuMgr;renderMenuMgr=function(){_rmm.apply(this,arguments);document.querySelectorAll('#mmT tr').forEach(tr=>{const del=tr.querySelector('[data-del]');if(!del||tr.querySelector('[data-ed]'))return;const i=+del.dataset.del,it=ITEMS[i];const b=document.createElement('button');b.className='btn gh';b.style.minHeight='36px';b.dataset.ed=i;b.textContent='Edit';del.before(b);if(it.v){const td=tr.children[2];td.insertAdjacentHTML('beforeend',`<small class="mu" style="display:block">${it.v.map(x=>x[0]+' '+x[1]).join(' · ')}</small>`)}})};
 $('mmT').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)dishForm(+b.dataset.ed)});
+
+/* ===================== v23: remaining MOM items ===================== */
+/* ---------- kitchen setup per restaurant: print KOT, kitchen screen, or both ---------- */
+let KSET=LS.get('sufra-kset',{kot:true,kds:true});const saveKset=()=>LS.set('sufra-kset',KSET);
+const kdsAdd=e=>{if(KSET.kds)KDS.unshift(e)};
+const kotShow=(html,title,after)=>{if(KSET.kot)return showTicket(html,title,after);toast(title+' · on the kitchen screen');after&&after()};
+function renderKset(){const v=$('v-kds');let c=$('ksetBox');if(!c){c=document.createElement('div');c.id='ksetBox';c.className='card kset';v.prepend(c)}
+ c.innerHTML=`<div><b>Kitchen setup</b><small class="mu">How orders reach this restaurant’s kitchen</small></div><div class="rp-seg">${[['both','Print KOT + screen'],['kot','Print KOT only'],['kds','Kitchen screen only']].map(([k,l])=>`<button data-kset="${k}" aria-pressed="${(k==='both'&&KSET.kot&&KSET.kds)||(k==='kot'&&KSET.kot&&!KSET.kds)||(k==='kds'&&!KSET.kot&&KSET.kds)}">${l}</button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kset]');if(!b)return;const k=b.dataset.kset;KSET={kot:k!=='kds',kds:k!=='kot'};saveKset();audit('Settings','Kitchen setup: '+b.textContent);renderKset();toast('Kitchen setup saved')});
+const _rk23=renderKDS;renderKDS=function(){_rk23.apply(this,arguments);renderKset();const g=$('kds');if(g&&!KSET.kds){g.insertAdjacentHTML('afterbegin','<p class="mu kset-off">Kitchen screen is off for this restaurant. Orders print as KOT tickets.</p>')}};
+/* ---------- slim sidebar on service screens ---------- */
+const SERVICE=['pos','tables','kds','orders','deliv'];
+const _go23=go;go=function(v){const r=_go23.apply(this,arguments);let pref=null;try{pref=localStorage.getItem('sufra-sb')}catch(e){}
+ if(innerWidth>1180&&pref===null){$('app').classList.toggle('sb-mini',SERVICE.includes(v)&&v!=='logout')}return r};
+/* ---------- three tiers: Basic, Advanced, Premium ---------- */
+const TIERS=['basic','advanced','premium'],TN={basic:'Basic',advanced:'Advanced',premium:'Premium'};
+const NEED={credit:'advanced',guard:'advanced',waste:'advanced',att:'advanced',ai:'premium'};
+const FEAT={credit:'Credit accounts',guard:'AI insights (Guardian)',waste:'Waste management',att:'Face ID attendance & admin',ai:'AI assistant & owner calls'};
+if(!TIERS.includes(PLAN))PLAN='premium';
+const has=t=>TIERS.indexOf(PLAN)>=TIERS.indexOf(t);
+proBadges=function(){document.querySelectorAll('#rail .sb-g button[data-v],.mbar button[data-v]').forEach(b=>{b.querySelectorAll('.pro').forEach(x=>x.remove());const n=NEED[b.dataset.v];if(n){const t=document.createElement('i');t.className='pro'+(n==='advanced'?' adv':'');t.textContent=n==='premium'?'PRO':'ADV';(b.querySelector('.sb-lbl')||b).appendChild(t)}})};
+gate=function(v){document.querySelectorAll('.pro-lock').forEach(x=>x.remove());const n=NEED[v];if(!n||has(n))return;const sec=$('v-'+v);if(!sec)return;const d=document.createElement('div');d.className='pro-lock';
+ d.innerHTML=`<div class="card pl-card"><span class="pl-ic">${isvg('lock')}</span><h3>${FEAT[v]} is in ${TN[n]}</h3><p class="mu">This restaurant is on <b>${TN[PLAN]}</b>. Upgrade to ${TN[n]} to unlock it.</p><div class="pl-acts"><button class="btn co" data-plan="${n}">Upgrade to ${TN[n]}</button><button class="btn gh" data-goto="plan">Compare plans</button></div></div>`;sec.prepend(d)};
+renderPlan=function(){const F=[['Touch POS terminal, printer & cash drawer','basic'],['POS, tables, KOT printing, kitchen display','basic'],['Sizes & portions, fast-moving items, price edits with PIN','basic'],['Direct delivery with customer autofill & rider flow','basic'],['Daily closure (blind cash count) & sales reports','basic'],['Visa / MasterCard / Apple Pay / cash','basic'],['Credit accounts & ledger','advanced'],['Guardian AI insights & staff risk','advanced'],['Waste management & AI waste plans','advanced'],['Face ID attendance, timesheets, activity history','advanced'],['AI assistant, voice search & owner calls','premium'],['Payroll with automatic deductions, HR documents','premium']];
+ const P=[['basic','Basic','Hardware + POS for one outlet','AED 349'],['advanced','Advanced','Control: credit, fraud alerts, waste, attendance','AED 499'],['premium','Premium','The full AI and HR suite','AED 749']];
+ $('planBody').innerHTML=`<div class="pl-head"><div><h3>Plans</h3><p class="mu sm">Every restaurant gets Sufra hardware and the core POS. Each tier adds more.</p></div><span class="pill">Current: <b>${TN[PLAN]}</b></span></div>
+ <div class="pl-grid pl3">${P.map(([k,n,d,pr])=>`<article class="card pl ${PLAN===k?'on':''}"><div class="pl-t"><h3>${n}</h3>${k!=='basic'?`<i class="pro ${k==='advanced'?'adv':''}">${k==='advanced'?'ADV':'PRO'}</i>`:''}</div><p class="mu sm">${d}</p><div class="pl-pr"><b>${pr}</b><span class="mu sm">/month per terminal</span></div><ul>${F.map(([f,t])=>{const ok=TIERS.indexOf(k)>=TIERS.indexOf(t);return `<li class="${ok?'':'no'}">${isvg(ok?'check':'x')}<span>${f}</span></li>`}).join('')}</ul><button class="btn ${PLAN===k?'gh':'co'}" data-plan="${k}" ${PLAN===k?'disabled':''}>${PLAN===k?'Current plan':'Switch to '+n}</button></article>`).join('')}</div><p class="mu sm">Prices are sample figures for the demo.</p>`};
+/* payroll is Premium */
+const _ra23=renderAtt;renderAtt=function(){if(AF.tab==='pay'&&!has('premium'))AF.tab='live';_ra23.apply(this,arguments);if(!has('premium')){const t=$('attBody').querySelector('[data-atab=pay]');if(t){t.innerHTML='Payroll <i class="pro">PRO</i>';t.dataset.atab='';t.dataset.plan='premium';t.title='Payroll is in Premium'}}};
+document.addEventListener('click',e=>{if(e.target.closest('[data-plan]'))setTimeout(()=>{proBadges();if(cv==='plan')renderPlan();gate(cv)},0)});
+/* ---------- reports: Staff & control tab (price edits, unclosed tables, voids, cash differences) ---------- */
+if(!RTABS.some(t=>t[0]==='control'))RTABS.push(['control','Staff & control']);
+const _rr23=renderReports;renderReports=function(){if(RF.tab!=='control')return _rr23.apply(this,arguments);RF.tab='overview';_rr23.apply(this,arguments);RF.tab='control';document.querySelectorAll('#repBody [data-rtab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rtab==='control'));const days=+RF.range,from=Date.now()-days*864e5;
+ const price=AUD.filter(a=>a.cat==='Price'&&a.t>=from),unc=AUD.filter(a=>a.cat==='Unclosed'&&a.t>=from),cl=CLOSE.filter(c=>c.end>=from),off=cl.filter(c=>c.diff),voids=ORD.filter(o=>o.s==='Voided'||o.s==='Refunded'),open=Object.entries(TABS);
+ const grid=$('repBody').querySelector('.rp-grid');if(!grid)return;
+ const by={};[...price.map(a=>[a.who,'price']),...unc.map(a=>[a.who,'unc']),...off.map(c=>[c.who,'diff']),...voids.map(o=>[o.st,'void'])].forEach(([w,k])=>{by[w]=by[w]||{price:0,unc:0,diff:0,void:0};by[w][k]++});
+ grid.innerHTML=`<div class="rk-row">${[['Price changes',price.length],['Open tables now',open.length],['Clock-outs blocked (open tables)',unc.length],['Shift closures',cl.length],['Cash differences',fm(off.reduce((s,c)=>s+Math.abs(c.diff),0))],['Voids & refunds',voids.length]].map(([l,v])=>`<div class="card rk"><div class="rk-t"><small>${l}</small></div><div class="rk-v"><b class="num">${v}</b></div></div>`).join('')}</div>
+ <div class="card rp-v rp-wide"><div class="rp-h"><h3>By staff member</h3><span class="mu sm">Last ${days} day${days>1?'s':''}</span></div><table class="rp-t at-t"><thead><tr><th>Staff</th><th class="r">Price changes</th><th class="r">Blocked clock-outs</th><th class="r">Cash differences</th><th class="r">Voids & refunds</th></tr></thead><tbody>${Object.entries(by).sort((a,b)=>(b[1].price+b[1].unc+b[1].diff+b[1].void)-(a[1].price+a[1].unc+a[1].diff+a[1].void)).map(([w,x])=>`<tr><td><b>${esc(w)}</b></td><td class="r num">${x.price}</td><td class="r num ${x.unc?'bad':''}">${x.unc}</td><td class="r num ${x.diff?'bad':''}">${x.diff}</td><td class="r num">${x.void}</td></tr>`).join('')||'<tr><td colspan=5 class="mu">Nothing flagged in this period.</td></tr>'}</tbody></table></div>
+ <div class="card rp-v"><div class="rp-h"><h3>Price changes</h3><span class="mu sm">Approved with PIN</span></div>${price.slice().reverse().map(a=>`<div class="rp-slow"><span>${esc(a.txt)}</span><span class="mu sm">${new Date(a.t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`).join('')||'<p class="mu">No price changes.</p>'}</div>
+ <div class="card rp-v"><div class="rp-h"><h3>Open & unclosed tables</h3><span class="mu sm">Performance flag</span></div>${open.map(([t,x])=>`<div class="rp-slow"><span><b>${t.replace('T','Table ')}</b> · ${esc(x.captain)} · ${Math.round((Date.now()-x.opened)/6e4)} min${x.bill?' · bill printed':''}</span><span class="num">${fm(tabTotal(x))}</span></div>`).join('')}${unc.map(a=>`<div class="rp-slow"><span class="bad">${esc(a.txt)}</span><span class="mu sm">${new Date(a.t).toLocaleDateString()}</span></div>`).join('')}</div>
+ <div class="card rp-v rp-wide"><div class="rp-h"><h3>Shift closures</h3><span class="mu sm">Daily closure reports</span></div>${cl.slice().reverse().map(c=>`<div class="rp-slow"><span><b>${esc(c.who)}</b> · ${new Date(c.end).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · cash ${fm(c.counted)} · card ${fm(c.card)}</span><span class="num ${c.diff?'bad':''}">${c.diff?'Off '+fm(c.diff)+' · approved by '+esc(c.override||''):'Matched'}</span></div>`).join('')||'<p class="mu">No closures in this period.</p>'}</div>`};
+
 /* keep page-level names pointing at the wrapped versions */
-Object.assign(window,{go,renderPOS,renderTables,renderKDS,renderDeliv,renderAtt,renderGuard,renderMenuMgr,enter,clockOutSheet,renderReports,renderTeam});
+Object.assign(window,{gate,proBadges,renderPlan,go,renderPOS,renderTables,renderKDS,renderDeliv,renderAtt,renderGuard,renderMenuMgr,enter,clockOutSheet,renderReports,renderTeam});
 
 /* kitchen insights */
 let kRange='today';
@@ -2746,5 +2788,10 @@ button.rp-bar{cursor:pointer}.rp-bar small{grid-column:2/-1;margin-top:-4px}.rp-
 .rcpt.tkt div{display:block;justify-content:normal}.rcpt.tkt .tk-c{display:grid!important;justify-items:center}.rcpt.tkt .tk-meta,.rcpt.tkt .tk-row{display:flex!important;justify-content:space-between}.rcpt.tkt .tk-cust{display:grid!important}.rcpt.tkt .tk-big{display:inline-block}
 .fast-l{flex:none}.rg label[hidden]{display:none!important}.md .df{width:100%;min-width:0}.df-n,.df-n label,.df input{min-width:0}
 .dl{min-width:0}.dl *{overflow-wrap:anywhere}
+
+.pro.adv{background:#C08A1F26;color:#8A6110}:root[data-theme=dark] .pro.adv{color:#E8C170}
+.pl3{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:1000px){.pl3{grid-template-columns:1fr!important}}
+.kset{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px!important;margin-bottom:14px}.kset>div:first-child{display:grid;flex:1}.kset .rp-seg button{font-size:13px}
+.kset-off{grid-column:1/-1;padding:10px 0}
 </style>
 </body></html>

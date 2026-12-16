@@ -1483,7 +1483,21 @@ const tHead=sub=>`<div class="tk-c"><b>${REST.n}</b><div dir="rtl" class="tk-ar"
 const tLine=l=>`<div class="tk-it"><span><b>${l.q} × ${esc(l.n)}</b>${l.var?` <i>(${esc(l.var)})</i>`:''}<small dir="rtl">${esc(arOf(l.n))}</small>${(l.mods||[]).length?`<small>+ ${l.mods.map(esc).join(', ')}</small>`:''}</span></div>${l.note?`<div class="tk-note">NOTE: ${esc(l.note)}</div>`:''}`;
 function showTicket(html,title,after){md.innerHTML=`<h2 style="text-align:center">${title}</h2><div class="rcpt tkt">${html}</div><div class="tk-acts"><button class="btn gh" id="tkPr">${isvg('dl')}Print</button><button class="btn co" id="tkOk">Done</button></div>`;ov.hidden=false;
  $('tkPr').onclick=()=>{document.body.classList.add('printing');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('printing'),500)};$('tkOk').onclick=()=>{close();after&&after()}}
-function kotHtml(L,src,no,extra){return tHead(`<div class="tk-big">KOT · طلب مطبخ</div>`)+`<div class="tk-meta"><span><b>${esc(src)}</b></span><span>#${no}</span></div><div class="tk-meta"><span>Captain: ${esc(who[0])}</span><span>${new Date().toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div><hr>${L.map(tLine).join('')}<hr>${extra||''}<div class="tk-c"><small>${L.reduce((a,l)=>a+l.q,0)} items · no prices on kitchen copy</small></div>`}
+const STATION=c=>({Grills:'GRILL',Rice:'HOT KITCHEN',Breakfast:'HOT KITCHEN',Shawarma:'SHAWARMA',Starters:'COLD KITCHEN',Drinks:'BAR',Desserts:'DESSERTS'})[c]||'KITCHEN';
+let KOTNO=LS.get('sufra-kotno',4120);
+function kotHtml(L,src,no,extra,opt={}){if(!opt.reprint){KOTNO++;LS.set('sufra-kotno',KOTNO)}const kn=opt.kn||KOTNO;
+ const type=opt.type||(/^Table/.test(src)?'DINE-IN':/DELIVERY/i.test(src)?'DELIVERY':/Takeaway/i.test(src)?'TAKEAWAY':'ORDER');
+ const groups={};L.forEach(l=>{const it=ITEMS.find(i=>i.n===l.n);const st=STATION(it&&it.cat);(groups[st]=groups[st]||[]).push(l)});
+ const d=new Date();
+ return `<div class="tk-c"><b>${REST.n}</b><div dir="rtl" class="tk-ar">${REST.ar}</div></div>
+ <div class="kot-t"><span>KOT ${kn}</span><span dir="rtl">طلب مطبخ</span></div>
+ ${opt.reprint?'<div class="kot-flag">*** REPRINT ***</div>':''}${opt.round>1?`<div class="kot-flag">ADD-ON · ROUND ${opt.round}</div>`:''}
+ <div class="kot-type">${type}${/^Table/.test(src)?' · '+esc(src.toUpperCase()):''}</div>
+ <div class="tk-meta"><span>Order #${no}</span><span>${opt.guests?opt.guests+' guests':esc(/^Table/.test(src)?'':src)}</span></div>
+ <div class="tk-meta"><span>Captain: ${esc(opt.by||who[0])}</span><span>${d.toLocaleDateString([],{day:'2-digit',month:'short'})} ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div>
+ ${extra||''}<hr>
+ ${Object.entries(groups).map(([st,ls])=>`<div class="kot-st">— ${st} —</div>${ls.map(l=>`<div class="kot-it"><b class="kot-q">${l.q}</b><span><b>${esc(l.n)}</b>${l.var?`<i class="kot-v">${esc(l.var.toUpperCase())}</i>`:''}<small dir="rtl">${esc(arOf(l.n))}</small>${(l.mods||[]).length?`<small>+ ${l.mods.map(esc).join(', ')}</small>`:''}</span></div>${l.note?`<div class="tk-note">** ${esc(l.note.toUpperCase())} **</div>`:''}`).join('')}`).join('')}
+ <hr><div class="tk-meta"><span>Items: ${L.reduce((a,l)=>a+l.q,0)}</span><span>Stations: ${Object.keys(groups).length}</span></div><div class="tk-c"><small>Kitchen copy · no prices</small></div>`}
 function billHtml(L,src,no,opt={}){const s=L.reduce((a,l)=>a+(l.p+(l.e||0))*l.q,0),d=s*(opt.disc||0)/100,svc=opt.svc?(s-d)*.1:0,tx=(s-d+svc)*.05,T=s-d+svc+tx;
  return {T,html:tHead(`<small>TRN ${REST.trn} · ${REST.ph}</small><div class="tk-big">${opt.paid?'TAX INVOICE · فاتورة ضريبية':'BILL · الفاتورة'}</div>`)+`<div class="tk-meta"><span><b>${esc(src)}</b></span><span>#${no}</span></div><div class="tk-meta"><span>${opt.paid?'Cashier':'Captain'}: ${esc(who[0])}</span><span>${new Date().toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>${opt.cust?`<div class="tk-cust"><b>${esc(opt.cust.name)}</b><span>${esc(opt.cust.ph)}</span><span>${esc(opt.cust.addr)}</span></div>`:''}<hr>
  ${L.map(l=>`<div class="tk-row"><span>${l.q} × ${esc(l.n)}${l.var?' ('+esc(l.var)+')':''}<small dir="rtl">${esc(arOf(l.n))}</small></span><span class="num">${fm((l.p+(l.e||0))*l.q)}</span></div>`).join('')}<hr>
@@ -1493,15 +1507,15 @@ function sendKOT(){if(!lines.length)return toast('Add items first');
  if(mode==='Dine-in'){const t=CTX?CTX.t:'T'+String(table).replace(/\D/g,'');const tab=TABS[t]=TABS[t]||{ono,lines:[],opened:Date.now(),captain:who[0],guests:(TB.find(x=>x[0]===t)||[])[4]||2,bill:null};
   const L=lines.map(l=>({...l,sent:Date.now()}));tab.lines.push(...L);tab.bill=null;const tb=TB.find(x=>x[0]===t);if(tb)tb[3]='busy';
   kdsAdd({no:tab.ono,src:t,t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});
-  saveTabs();audit('Order',`KOT for ${t.replace('T','Table ')} (#${tab.ono}): ${L.map(l=>l.q+'× '+l.n).join(', ')}`);const html=kotHtml(L,t.replace('T','Table '),tab.ono);lines=[];renderPOS();renderKDS();renderTables();save();kotShow(html,'Sent to kitchen');return}
+  saveTabs();audit('Order',`KOT for ${t.replace('T','Table ')} (#${tab.ono}): ${L.map(l=>l.q+'× '+l.n).join(', ')}`);tab.kots=(tab.kots||(tab.lines.length>L.length?1:0))+1;const html=kotHtml(L,t.replace('T','Table '),tab.ono,'',{guests:tab.guests,round:tab.kots});lines=[];renderPOS();renderKDS();renderTables();save();kotShow(html,'Sent to kitchen');return}
  if(mode==='Delivery'){const c=DCUST;if(!c.ph||c.ph.length<9||!c.name.trim()||!c.addr.trim()){toast('Add phone, name and address for delivery');const p=$('cuPh');p&&p.focus();return}
   CUST[c.ph]={name:c.name.trim(),addr:c.addr.trim(),orders:((CUST[c.ph]||{}).orders||0)+1};saveCust();
   const L=lines.slice(),s=L.reduce((a,l)=>a+(l.p+(l.e||0))*l.q,0),d={id:'D-'+(2040+DLV.length+3),ono,ph:c.ph,name:c.name.trim(),addr:c.addr.trim(),lines:L,tot:+(s*1.05).toFixed(2),st:'kitchen',t:Date.now(),rider:null,pay:'Cash on delivery'};DLV.unshift(d);saveDlv();
   kdsAdd({no:ono,src:'Delivery · '+d.name.split(' ')[0],t:0,items:L.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});
-  audit('Order',`Delivery ${d.id} (#${ono}) for ${d.name} sent to kitchen`);const html=kotHtml(L,'DELIVERY · '+d.id,ono,`<div class="tk-cust"><b>${esc(d.name)}</b><span>${esc(d.ph)}</span><span>${esc(d.addr)}</span></div><hr>`);
+  audit('Order',`Delivery ${d.id} (#${ono}) for ${d.name} sent to kitchen`);const html=kotHtml(L,'DELIVERY · '+d.id,ono,`<div class="kot-type" style="font-size:12px">PICKUP BY RIDER</div><div class="tk-cust"><b>${esc(d.name)}</b><span>${esc(d.ph)}</span><span>${esc(d.addr)}</span></div><hr>`);
   lines=[];ono++;DCUST={ph:'',name:'',addr:''};_setMode();renderPOS();renderKDS();save();kotShow(html,'Sent to kitchen · rider assigned when ready');return}
  /* takeaway */
- kdsAdd({no:ono,src:'Takeaway',t:0,items:lines.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});renderKDS();kotShow(kotHtml(lines,'Takeaway',ono),'Sent to kitchen')}
+ kdsAdd({no:ono,src:'Takeaway',t:0,items:lines.map(l=>({n:l.q+'× '+l.n+(l.var?' ('+l.var+')':''),m:[...(l.mods||[]),l.note?'NOTE: '+l.note:''].filter(Boolean).join(', '),d:false}))});renderKDS();kotShow(kotHtml(lines,'Takeaway',ono,'',{type:'TAKEAWAY'}),'Sent to kitchen')}
 function printBill(t){const tab=TABS[t];if(!tab||!tab.lines.length)return toast('Nothing to bill yet');if(lines.length){toast('Send the new items to the kitchen first');return}
  tab.bill=Date.now();const tb=TB.find(x=>x[0]===t);if(tb)tb[3]='bill';saveTabs();audit('Order',`Bill printed for ${t.replace('T','Table ')} (#${tab.ono})`);
  const {html}=billHtml(tab.lines,t.replace('T','Table '),tab.ono,{svc:1,disc});renderPOS();renderTables();save();showTicket(html,'Bill printed')}
@@ -1544,7 +1558,7 @@ SUITE.waiter.groups=[['Service',['tables','orders']]];
 const _go21=go;go=function(v){if(v==='pos'&&app==='waiter'){cv='pos';NAV.forEach(([k])=>$('v-'+k).hidden=k!=='pos');$('vt').textContent=CTX?CTX.t.replace('T','Table ')+' order':'Order';return}if(v!=='pos'&&CTX&&v!=='logout')leaveTable();return _go21.apply(this,arguments)};
 /* ---------- kitchen: print KOT, mark ready (updates delivery + tables) ---------- */
 const _rk21=renderKDS;renderKDS=function(){_rk21.apply(this,arguments);document.querySelectorAll('#kds .kt').forEach((el,i)=>{const k=KDS[i];if(!k||el.querySelector('.kt-pr'))return;const b=document.createElement('button');b.className='kt-pr';b.dataset.kp=i;b.innerHTML=isvg('dl')+'KOT';el.querySelector('.kt-h').appendChild(b)})};
-$('kds').onclick=e=>{const t=e.target;const p=t.closest('[data-kp]');if(p){const k=KDS[+p.dataset.kp];showTicket(kotHtml(k.items.map(x=>{const m=x.n.match(/^(\d+)× (.*?)(?: \((.*)\))?$/)||[];return {q:+m[1]||1,n:m[2]||x.n,var:m[3]||'',mods:[],note:(x.m||'')}}),k.src,k.no),'Kitchen copy');return}
+$('kds').onclick=e=>{const t=e.target;const p=t.closest('[data-kp]');if(p){const k=KDS[+p.dataset.kp];showTicket(kotHtml(k.items.map(x=>{const m=x.n.match(/^(\d+)× (.*?)(?: \((.*)\))?$/)||[];return {q:+m[1]||1,n:m[2]||x.n,var:m[3]||'',mods:[],note:(x.m||'').replace(/^NOTE: /,'')}}),/^T\d/.test(k.src)?k.src.replace('T','Table '):k.src,k.no,'',{reprint:true,kn:k.kn||k.no}),'Kitchen copy');return}
  if(t.dataset.b){const k=KDS.splice(t.dataset.b,1)[0];const d=DLV.find(x=>x.ono===k.no&&x.st==='kitchen');if(d){d.st='ready';saveDlv();audit('Order',`Delivery ${d.id} ready for pickup`);toast('#'+k.no+' ready for pickup · assign a rider in Delivery')}else toast('#'+k.no+' ready · waiter notified');renderKDS();if(cv==='deliv')renderDeliv()}
  else if(t.dataset.j!==undefined){KDS[t.dataset.k].items[t.dataset.j].d=t.checked;renderKDS()}};
 /* ---------- delivery board: kitchen → ready → rider → delivered, with cancellation ---------- */
@@ -2793,5 +2807,12 @@ button.rp-bar{cursor:pointer}.rp-bar small{grid-column:2/-1;margin-top:-4px}.rp-
 .pl3{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:1000px){.pl3{grid-template-columns:1fr!important}}
 .kset{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px!important;margin-bottom:14px}.kset>div:first-child{display:grid;flex:1}.kset .rp-seg button{font-size:13px}
 .kset-off{grid-column:1/-1;padding:10px 0}
+
+.kot-t{display:flex!important;justify-content:space-between;align-items:center;margin:8px 0 4px;padding:6px 8px;background:#111;color:#fff;font-weight:800;font-size:16px;letter-spacing:.04em}
+.kot-type{text-align:center;font-weight:800;font-size:15px;letter-spacing:.08em;margin:4px 0}
+.kot-flag{text-align:center;font-weight:800;border:2px dashed #111;padding:2px;margin:4px 0}
+.kot-st{text-align:center;font-weight:700;font-size:12px;letter-spacing:.1em;margin:8px 0 4px;color:#333}
+.kot-it{display:grid!important;grid-template-columns:34px 1fr;gap:6px;align-items:start;margin:5px 0}.kot-q{font-size:20px;line-height:1;border:2px solid #111;text-align:center;padding:3px 0}
+.kot-it b{font-size:14.5px}.kot-v{display:inline-block;font-style:normal;font-weight:800;margin-inline-start:6px;padding:0 4px;border:1px solid #111;font-size:11.5px}.kot-it small{display:block;color:#444}
 </style>
 </body></html>

@@ -598,6 +598,10 @@ function smart(q){q=q.toLowerCase();const S=stats();
  if(/stock|run out|ingredient|order from|supplier/.test(q)){const low=ST.filter(x=>x[2]<25);return low.length?'Running low: '+low.map(x=>`<b>${x[0]}</b> (${x[1]}, out ${x[3]})`).join(', ')+'. Open Stock to order on WhatsApp.':'Stock looks healthy for tonight.'}
  if(/staff|waiter|cashier|employee|who sold/.test(q)){const b=Object.entries(S.byS).sort((a,b)=>b[1]-a[1]);return 'Sales by staff today: '+b.map(x=>`${x[0]} ${fm(x[1])}`).join(' · ')+`. Leader: <b>${b[0][0]}</b>.`}
  if(/worst|slow|least|remove/.test(q)){const w=S.top.slice(-3).map(x=>x[0]);return `Slowest sellers today: <b>${w.join(', ')}</b>. Consider a combo or taking one off the menu.`}
+ {const ws=q.split(/[^a-z\u0600-\u06ff]+/).filter(w=>w.length>=4&&!/^(many|much|sold|sell|today|did|have|what|with|this|week|order|orders)$/.test(w)).map(w=>w.replace(/(ies|es|s)$/,m=>m==='ies'?'y':''));
+  const names=[...new Set(ITEMS.map(x=>x.n))].filter(n=>ws.some(w=>n.toLowerCase().includes(w)));
+  if(names.length&&/how many|how much|sold|sell|count/.test(q)){const cnt=Object.fromEntries(S.top);const rows=names.map(n=>[n,cnt[n]||0]).sort((a,b)=>b[1]-a[1]);const tot=rows.reduce((a,r)=>a+r[1],0);const w=ws.find(w=>names.some(n=>n.toLowerCase().includes(w)));
+   if(!tot)return `No ${w} sold yet today.`;return `You've sold <b>${tot} ${w}</b> today`+(rows.length>1?': '+rows.filter(r=>r[1]).map(r=>`${r[0]} ${r[1]}`).join(', '):'')+'.'}}
  if(/best|top|popular|sell/.test(q))return 'Top sellers today: '+S.top.slice(0,5).map((x,i)=>`${i+1}. <b>${x[0]}</b> (${x[1]})`).join(' · ');
  if(/deliver|talabat|careem|online/.test(q))return `Delivery is <b>${Math.round(S.del/ORD.length*100)}%</b> of today’s orders. ${DQ.filter(d=>d.st==='new').length} delivery orders are waiting to be accepted.`;
  if(/void|refund|fraud|cancel|discount|theft/.test(q))return `Voids and refunds today: <b>${fm(S.lost)}</b>. Guardian has ${CASES.length} open case${CASES.length===1?'':'s'}; the biggest is “${CASES[0]?CASES[0].t:'none'}”.`;

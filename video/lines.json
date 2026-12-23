@@ -1,6 +1,8 @@
 {
-"r_b1": "First, the basics. Sufra is your restaurant's point of sale. Take orders at the counter, at the table, or for delivery.",
-"r_b2": "Tap a table, send the order, and the kitchen sees it live on screen.",
-"r_b3": "Then print the bill, and take cash, card, or Apple Pay.",
-"r_call2": "Now, the magic. Meet Sufra Call. Your restaurant phones you with today's numbers, in English, Arabic or Hindi."
+"s_n1": "Picture this. Omar owns a busy grill in Dubai. He's driving home, and his phone rings. It's Sufra.",
+"s_sufra1": "Hi Omar, it's Sufra with your update for Al Bait Grill. Sales today are AED 6,248 from 88 orders.",
+"s_omar1": "Nice. How many biryani did we sell today?",
+"s_sufra2": "You've sold 5 biryani today. Vegetable Biryani 3, Chicken Biryani 2.",
+"s_n2": "No app to open. No report to read. Sufra Call, in English, Arabic or Hindi.",
+"s_pocket": "And the same Sufra fits in your pocket. Every screen, on your phone."
 }

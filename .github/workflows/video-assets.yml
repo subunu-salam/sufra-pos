@@ -1,5 +1,5 @@
 name: video-assets
-on: { push: { branches: [video-assets] } }
+on: { push: { branches: [video-assets], paths: [video/lines.json, video/tts.py, scripts/**] } }
 permissions: { contents: write }
 jobs:
   build:

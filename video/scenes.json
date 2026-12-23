@@ -1,0 +1,16 @@
+{
+ "dining": {"seed": 11, "p": "candid photo of a busy upscale Indian-Arabic restaurant at evening, families dining, waiter serving, warm pendant lights, brass details, shallow depth of field, 35mm, photorealistic"},
+ "owner": {"seed": 21, "p": "photo of a South Asian restaurant owner, 38, short beard, navy shirt, standing proudly in his warm lit restaurant, arms folded, bokeh diners behind, 50mm, photorealistic"},
+ "tablet_a": {"seed": 31, "p": "front view photo of a black tablet in landscape on a metal stand on a wooden restaurant counter, screen completely black and off, centered, warm blurred restaurant behind, product photography"},
+ "tablet_b": {"seed": 32, "p": "front view photo of a black tablet in landscape on a metal stand on a wooden restaurant counter, screen completely black and off, centered, warm blurred restaurant behind, product photography"},
+ "tablet_hands": {"seed": 41, "p": "photo of a young waiter in black apron tapping a tablet on a restaurant counter, warm evening light, blurred dining room, 50mm, photorealistic"},
+ "kitchen": {"seed": 51, "p": "photo of an Indian chef in white jacket plating biryani in a modern stainless steel restaurant kitchen, steam, order screen on wall, cinematic light, photorealistic"},
+ "billing": {"seed": 61, "p": "photo of a smiling cashier at a restaurant counter handing a card payment terminal to a guest paying by phone, warm light, shallow depth of field, photorealistic"},
+ "drive": {"seed": 71, "p": "cinematic photo from passenger seat of a South Asian man, 38, short beard, navy shirt, driving a car at night in Dubai, hands on steering wheel, city lights bokeh, photorealistic"},
+ "mount_a": {"seed": 81, "p": "close up photo of a smartphone in a car dashboard mount, screen completely black, facing camera, night city lights bokeh through windshield, steering wheel edge, photorealistic"},
+ "mount_b": {"seed": 82, "p": "close up photo of a smartphone in a car dashboard mount, screen completely black, facing camera, night city lights bokeh through windshield, steering wheel edge, photorealistic"},
+ "faceid": {"seed": 91, "p": "photo of a male waiter in black uniform looking at a wall mounted tablet at a restaurant staff entrance, morning light, shallow depth of field, photorealistic"},
+ "guard": {"seed": 101, "p": "photo of a restaurant manager counting cash at an open cash drawer late at night, dim moody light, closed empty restaurant behind, cinematic, photorealistic"},
+ "gcc": {"seed": 111, "p": "photo of a rooftop restaurant terrace at blue hour overlooking the Dubai skyline with Burj Khalifa, set tables, warm lanterns, photorealistic"},
+ "close": {"seed": 121, "p": "photo of an elegant empty restaurant interior at night, warm bokeh lights, dark wood tables, soft focus, moody, photorealistic"}
+}

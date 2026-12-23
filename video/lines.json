@@ -1,11 +1,6 @@
-{"r_hook":"Restaurant owners. Your POS just learned to think.",
-"r_launch":"Introducing Sufra. The AI restaurant POS, built for the GCC and India.",
-"r_call":"Meet Sufra Call. Your restaurant phones you with today's numbers, in English, Arabic or Hindi, and calls first when something serious happens.",
-"r_ask":"Ask anything, by voice or text. Sufra answers from your live sales, staff and stock.",
-"r_guard":"Guardian watches every till, and flags voids, discounts and cash gaps before they cost you.",
-"r_guest":"For your guests, it's faster. Say the dish, tap once, and the kitchen has it in seconds.",
-"r_face":"Staff clock in with their face. No more buddy punching.",
-"r_reports":"And reports read themselves, with insights waiting for you every morning.",
-"r_gcc":"Dirhams, riyals, dinars or rupees. Sufra speaks your currency.",
-"r_plans":"Three plans. Basic, Advanced, and Premium.",
-"r_contact":"Sufra is launching now. Contact DevX Technologies for a demo."}
+{
+"r_b1": "First, the basics. Sufra is your restaurant's point of sale. Take orders at the counter, at the table, or for delivery.",
+"r_b2": "Tap a table, send the order, and the kitchen sees it live on screen.",
+"r_b3": "Then print the bill, and take cash, card, or Apple Pay.",
+"r_call2": "Now, the magic. Meet Sufra Call. Your restaurant phones you with today's numbers, in English, Arabic or Hindi."
+}

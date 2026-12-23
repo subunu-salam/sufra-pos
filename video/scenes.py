@@ -29,7 +29,7 @@ pipe = StableDiffusionXLPipeline(vae=vae, unet=unet, scheduler=sched, text_encod
 log("unet loaded")
 def step(p, i, t, kw): log(f"step {i}"); return kw
 lat = pipe(prompt_embeds=pe, negative_prompt_embeds=ne, pooled_prompt_embeds=pp, negative_pooled_prompt_embeds=np_,
-           width=768, height=1344, num_inference_steps=7, guidance_scale=1.6, output_type="latent",
+           width=s.get("w", 768), height=s.get("h", 1344), num_inference_steps=7, guidance_scale=1.6, output_type="latent",
            generator=torch.Generator().manual_seed(s["seed"]), callback_on_step_end=step).images
 pipe.unet = None; del unet; gc.collect()
 

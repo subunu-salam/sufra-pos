@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [dining, owner, tablet_a, tablet_b, tablet_hands, kitchen, billing, drive, mount_a, mount_b, faceid, guard, gcc, close]
+        name: [hand_1, hand_2, hand_3, hand_4, hand_5, hand_6, hand_7, hand_8]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }

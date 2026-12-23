@@ -12,7 +12,7 @@ except Exception as e:
     print("no fp16 variant", e)
     pipe = StableDiffusionXLPipeline.from_pretrained(MODEL, torch_dtype=torch.float32, add_watermarker=False)
 pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, use_karras_sigmas=True, algorithm_type="sde-dpmsolver++")
-pipe.enable_vae_tiling()
+pipe.vae.enable_tiling()
 depth = pipeline("depth-estimation", model="depth-anything/Depth-Anything-V2-Small-hf")
 NEG = "cartoon, illustration, 3d render, deformed hands, extra fingers, bad anatomy, text, watermark, logo, blurry face"
 os.makedirs("video/scenes", exist_ok=True)
